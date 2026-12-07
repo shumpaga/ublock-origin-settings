@@ -425,5 +425,52 @@
     "script"
    ]
   ]
+ },
+ {
+  "title": "Same-site requests to another subdomain (first-party for uBlock; needs a working public suffix list)",
+  "requests": [
+   [
+    "Google page calling accounts.google.com",
+    "https://www.google.com/",
+    "https://accounts.google.com/ListAccounts",
+    "xmlhttprequest"
+   ],
+   [
+    "Gmail loading a script from www.google.com",
+    "https://mail.google.com/mail/",
+    "https://www.google.com/js/x.js",
+    "script"
+   ],
+   [
+    "Notion page calling its own API subdomain",
+    "https://www.notion.so/",
+    "https://api.notion.so/x",
+    "xmlhttprequest"
+   ],
+   [
+    "YouTube page loading m.youtube.com",
+    "https://www.youtube.com/",
+    "https://m.youtube.com/x",
+    "xmlhttprequest"
+   ],
+   [
+    "GitHub page calling api.github.com",
+    "https://github.com/",
+    "https://api.github.com/x",
+    "xmlhttprequest"
+   ],
+   [
+    "Netflix page loading a script from another netflix.com subdomain",
+    "https://www.netflix.com/browse",
+    "https://assets.netflix.com/x.js",
+    "script"
+   ],
+   [
+    "Image from a different github.io site (github.io is a public suffix, so this IS third-party)",
+    "https://someone.github.io/",
+    "https://other.github.io/x.png",
+    "image"
+   ]
+  ]
  }
 ]

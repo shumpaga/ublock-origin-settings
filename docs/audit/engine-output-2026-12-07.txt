@@ -1,3 +1,4 @@
+Engine: @gorhill/ubo-core, public suffix list 2026-12-05_15-43-10_UTC (self-test passed)
 
 ## CAPTCHAs on a site where JavaScript is OFF (any site you did not enable)
 - Turnstile loader script (URL from Cloudflare docs)
@@ -268,6 +269,36 @@
     script  https://connect.facebook.net/en_US/fbevents.js
     on page https://app.example/
     => BLOCKED by switch  [no-scripting: * true]  (JavaScript is off on this site)
+
+## Same-site requests to another subdomain (first-party for uBlock; needs a working public suffix list)
+- Google page calling accounts.google.com
+    xmlhttprequest  https://accounts.google.com/ListAccounts
+    on page https://www.google.com/
+    => ALLOWED  (dynamic: no rule; static: no match)
+- Gmail loading a script from www.google.com
+    script  https://www.google.com/js/x.js
+    on page https://mail.google.com/mail/
+    => ALLOWED  (dynamic: no rule; static: no match)
+- Notion page calling its own API subdomain
+    xmlhttprequest  https://api.notion.so/x
+    on page https://www.notion.so/
+    => ALLOWED  (dynamic: no rule; static: no match)
+- YouTube page loading m.youtube.com
+    xmlhttprequest  https://m.youtube.com/x
+    on page https://www.youtube.com/
+    => ALLOWED  (dynamic: no rule; static: no match)
+- GitHub page calling api.github.com
+    xmlhttprequest  https://api.github.com/x
+    on page https://github.com/
+    => ALLOWED  (dynamic: no rule; static: no match)
+- Netflix page loading a script from another netflix.com subdomain
+    script  https://assets.netflix.com/x.js
+    on page https://www.netflix.com/browse
+    => BLOCKED by switch  [no-scripting: * true]  (JavaScript is off on this site)
+- Image from a different github.io site (github.io is a public suffix, so this IS third-party)
+    image  https://other.github.io/x.png
+    on page https://someone.github.io/
+    => BLOCKED  (dynamic: block [* * 3p block])
 
 ## Scripting switch (no-scripting) per site
 - example.com: JavaScript DISABLED

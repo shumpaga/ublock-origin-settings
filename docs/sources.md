@@ -11,6 +11,8 @@ Everything in `docs/` cites one of the sources below. Read on 2026-12-07.
 | UASSETS | uBlock Origin's own filter lists | https://github.com/uBlockOrigin/uAssets | commit `dc4ed9357fc4eab32df038bc23a354a771f1c107` (2026-12-06) |
 | ENGINE | uBlock's filtering engine as an npm package, published by the uBlock author | https://www.npmjs.com/package/@gorhill/ubo-core | 0.1.30 |
 
+| PSL | Public Suffix List used by the engine tests (`scripts/data/public_suffix_list.dat`, copied from uAssets `thirdparties/publicsuffix.org/list/effective_tld_names.dat`; licence MPL-2.0, header kept) | https://publicsuffix.org/list/ | `VERSION: 2026-12-05_15-43-10_UTC`, `COMMIT: e371ced15b1b762f8665f8c7e966cf57f8eb9819`, sha256 `d38736a1...45a3da2` |
+
 Permalink form for SRC: `https://github.com/gorhill/uBlock/blob/97914bd8228b50095c90e3b244d76c8bf86f3278/<path>`.
 
 ## Third-party service documentation

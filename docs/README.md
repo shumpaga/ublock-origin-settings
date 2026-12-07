@@ -20,4 +20,6 @@ To re-run the engine test on a backup exported from uBlock (Settings, "Back up t
 cd scripts && npm install && node audit-backup.mjs /path/to/my-ublock-backup.txt
 ```
 
+The engine is loaded by `scripts/load-engine.mjs`, which loads the public suffix list from `scripts/data/public_suffix_list.dat` and stops if that list is not working. Reason: the list bundled in `@gorhill/ubo-core` 0.1.30 is silently rejected, and without a list uBlock's engine treats other subdomains of the same site (for example `www.google.com` to `accounts.google.com`) as third-party. Custom test scripts should use `loadEngine()` too.
+
 The repository's top-level `README.md` is still the original guide by celenity; it will be replaced once the decisions are made.

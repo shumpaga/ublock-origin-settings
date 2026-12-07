@@ -3,19 +3,18 @@
 // uBlock Origin's own engine (npm @gorhill/ubo-core) and prints what happens
 // to a set of concrete requests. It decides nothing; it only observes.
 import { readFileSync } from 'node:fs';
-import { StaticNetFilteringEngine } from '@gorhill/ubo-core';
-import DynamicHostRuleFiltering from '@gorhill/ubo-core/js/dynamic-net-filtering.js';
-import DynamicSwitchRuleFiltering from '@gorhill/ubo-core/js/hnswitches.js';
+import { loadEngine } from './load-engine.mjs';
 
 const backup = JSON.parse(readFileSync(process.argv[2], 'utf8'));
 const userFilters = Array.isArray(backup.userFilters) ? backup.userFilters.join('\n') : backup.userFilters;
 
-const snfe = await StaticNetFilteringEngine.create();
-await snfe.useLists([{ name: 'user-filters', raw: userFilters }]);
-const fw = new DynamicHostRuleFiltering();
-fw.fromString(backup.dynamicFilteringString);
-const sw = new DynamicSwitchRuleFiltering();
-sw.fromString(backup.hostnameSwitchesString);
+// load-engine.mjs explains why the public suffix list is loaded explicitly.
+const { snfe, fw, sw, pslVersion } = await loadEngine({
+  filters: userFilters,
+  dynamicRules: backup.dynamicFilteringString,
+  switches: backup.hostnameSwitchesString,
+});
+console.log(`Engine: @gorhill/ubo-core, public suffix list ${pslVersion} (self-test passed)`);
 
 const DYN = ['-', 'block', 'allow', 'noop'];
 const STA = ['no match', 'BLOCK', 'allow (exception)'];
