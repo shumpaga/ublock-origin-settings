@@ -238,3 +238,240 @@ No named guidance recommending JavaScript off by default was found. The nearest 
 - Whether a policy-based install of this exact config works end to end: not tested.
 - The exact wording of the CISA, NSA and FBI documents.
 - `support.mozilla.org`, `docs.fedoraproject.org`, `www.eff.org` and `cyber.gouv.fr` were still not reachable; Mozilla and Fedora facts above come from their source repositories instead.
+
+## 9. In-depth re-verification (2026-12-07, second pass)
+
+Every file cited above was reopened by an independent reviewer. No quote was found to be invented; the corrections and additions below take precedence over sections 1 to 8 where they differ. Additional sources: FEDORA-SPEC, AZL-FIREFOX (see `../sources.md`). Line numbers for uBlock refer to the 1.77.4 release unless stated. Nothing here was tested in a running Firefox.
+
+### 9.1 Corrections to sections 1 to 8
+
+**A1. §6, `adminSettings` caveats, second bullet: "A rule saved from the popup or dashboard is therefore replaced by the policy's version at the next browser start".**
+Incomplete in a way that matters. uBlock does not read managed storage directly at start-up; it reads a copy cached at the previous start. `platform/common/vapi-background.js:1445-1448` (1.77.4):
+> Use a cached version of admin settings, such that there is no blocking call on `storage.managed`. The side effect is that any changes to admin settings will require an extra extension restart to take effect.
+
+Only the first start with no cache reads `storage.managed` directly (lines 1468-1470). So a *changed* policy takes effect at the second start after the change. The note's MDN quote ("a browser restart is required") understates this by one restart.
+
+**A2. §6 table, row "Advanced settings": "become read-only. The user will not be able to change it."** (wiki quote is exact, `Deploying-uBlock-Origin:-configuration.md:35`.)
+The code has a bug that weakens this. `src/js/storage.js:284-289` (1.77.4; line 290 at `97914bd`):
+for ( const key in hsDefault ) {
+    ...
+    if ( Object.hasOwn(hsAdmin, name) ) { continue; }
+    ...
+    this.hiddenSettings[key] = hs[key];
+`name` is not defined in that scope (the loop variable is `key`), so the "admin has precedence" guard never fires. A value for the same setting already in the profile's stored `hiddenSettings` (saved before the policy existed) overrides the policy value at load. The dashboard guard does work (`storage.js:333`). On a new empty profile there is no stored value, so the policy wins. Code reading only, not tested.
+
+**A3. §6 table, row "Dynamic rules": "SRC `src/js/storage.js:1455-1468`".**
+Correct for `97914bd`. In 1.77.4 it is `storage.js:1471-1484`. Likewise: `storage.js:1477` → `1493`; `start.js:301` → `348`; `messaging.js:939` → `1023`.
+
+**A4. §6, third caveat: "`restoreAdminSettings` reads `userSettings`, `selectedFilterLists`, `whitelist` / `netWhitelist`, the three rule strings and `userFilters`."**
+Missing one key: it also reads `assetsBootstrapLocation` (`storage.js:1415-1420`). Missing one type fact: the schema declares `adminSettings` as a string ("A valid JSON string compliant with uBO's backup format"), but the code accepts an object too (`storage.js:1398-1402`), which is why the policy-templates example with an object works.
+
+**A5. §7: "followed, for all browsers, by rules … then exceptions for specific sites."**
+The order is wrong and one exception block is missed. Five exceptions sit *inside* the `!#if cap_ipaddress` block right after the main rule (`lan-block.txt:16-24`, e.g. `@@||plex.direct^$domain=app.plex.tv`, `@@||inflightinternet.com^$1p`). The "EXCEPTIONS" section at the end only covers `127.0.0.1` / `localhost`. Also unsaid: the `!#if !cap_ipaddress` block (lines 26-53, regex rules) is the fallback Firefox does not use.
+
+**A6. §7: `lan` matches "IP addresses reserved for private networks".**
+Wiki quote is exact (`Static-filter-syntax.md:602`), but the code's set differs. `src/js/static-net-filtering.js:3259-3286` (1.77.4), `isLAN`:
+- matches: `0.*`, `10.*`, `127.*`, `169.254.*`, `172.16-31.*`, `192.168.*`, `::`, `::1`, `::ffff:` mapped forms, and `fc00::/7` (`/^f[cd]\w{2}:/`);
+- does **not** match IPv6 link-local `fe80::/10` (the non-Firefox regex at `lan-block.txt:35` does) or `100.64.0.0/10`.
+So `lan` includes loopback and excludes IPv6 link-local. Confirmed in the engine (section B, §7).
+
+**Not errors, but tighten:**
+- §1 quotes "⭐ Setup your blocking mode"; the source line is "⭐ Setup your [blocking mode](…)" (link dropped, as the note does elsewhere). "NoScript: Redundant with uBlock Origin" joins two list lines (`4.1-Extensions.md:62-63`).
+- §4 header quote: accurate with the elisions shown. It drops the first paragraph ("For the ASCII-only profile, returns false for all labels containing non-ASCII characters", `nsIDNService.h:50-51`), which describes something that no longer exists in the code (see B §4).
+- §5 "`SysConfD` is `/etc/<app name>`": correct (`SpecialSystemDirectory.cpp:188-192`), but an environment override precedes it (lines 179-181) and the Flatpak fallback is `/app/etc` (184-186).
+
+**Checked and exact:** WIKI fingerprinting page (line 1, including the typo "privace"; `spoof-css` line 21, `prevent-canvas` line 22); WIKI hard mode (24-25); WIKI Deploying (lines 12, 18, 20); WIKI configuration page (18, 35, 64, 68, 70, 93); PG `browser-extensions.md` (19, 23, 33, 51); PG `desktop-browsers.md` (179, 181, 210, 237, 305); ARKENFOX-USERJS 2619 (529-536), 2701 (594-601), FPP note (709), 436, 475; ARKENFOX wiki (3, 11-14, 35, 73-76, 78, 94); POLICY-TEMPLATES (line 9, 3rdparty example 184-204, 3667-3669); MDN-MANAGED (9, 15, 42); MDN-NATIVE (432, 446, 460); SILVERBLUE-DOCS (faq 32, 35; technical-information 29-32); FLATPAK-DOCS (extension.rst 536-538, sandbox-permissions 211-212, conventions 377); FF `metadata.in:11-13`; `flatpak.py:107`; `StaticPrefList.yaml:15699-15703`; `nsIDNService.cpp:394-395, 398, 422`.
+
+
+### 9.2 Additions
+
+#### §4 (IDN)
+
+**There is no "restriction profile" preference any more.** FF-SRC `modules/libpref/init/StaticPrefList.yaml` and `all.js` contain no `network.IDN.restriction_profile`, and `nsIDNService.cpp` contains neither "restriction" nor "whitelist". The header comment still mentions an "ASCII-only profile", but no code implements it. The IDN preferences that exist:
+
+| Preference | Default | Source |
+|---|---|---|
+| `network.IDN_show_punycode` | `false` | `StaticPrefList.yaml:15699-15703` |
+| `network.idn.punycode_cyrillic_confusables` | `true` | `StaticPrefList.yaml:17065-17070`: "When true, if all the cyrillic characters in a label are latin confusables and on a non-cyrillic domain the label will be displayed as punycode." |
+| `network.idn.allowed_limited_use_scripts` | `"Bali, Cans, Java, Nko"` | `StaticPrefList.yaml:17058-17062` |
+
+**What is shown as Punycode by default** (`nsIDNService.cpp`, `IsLabelSafe`, lines 392-660):
+
+- a character on the blocklist (398);
+- a restricted identifier character (440-453);
+- mixed scripts other than Latin+Han+Hiragana+Katakana, Latin+Han+Bopomofo, Latin+Han+Hangul (457-463, table 686-701). Latin+Cyrillic and Latin+Greek fail;
+- a label whose Cyrillic letters are *all* in a 28-letter Latin-lookalike set (181-216), unless the TLD is one of `bg by kz pyc ru su ua uz` (86-91) or itself contains Cyrillic (331-335, 347-359); the same for Thai outside `.th` (427-428);
+- a label made only of digits and digit lookalikes (418-421);
+- `þ` / `ð` outside `.is` / `.fo`, `ə` outside `.az`, `·` outside `.cat` (529-545), and several CJK and combining-mark cases.
+
+Arkenfox's test domain `xn--80ak6aa92e.com` (all-Cyrillic "apple", ARKENFOX-USERJS 2619) falls under the Cyrillic rule and is shown as Punycode by default.
+
+**What is still shown as Unicode by default** (reasoned from the same function; not tested in a browser):
+
+- a single-script **Latin** label with diacritics or other allowed Latin letters, for example an `í` in place of `i`. No check compares a Latin label to an ASCII name;
+- an all-Cyrillic lookalike under `.ru`, `.ua`, `.bg`, `.by`, `.kz`, `.su`, `.uz`;
+- an all-Cyrillic label with at least one Cyrillic letter outside the lookalike set (331-335: one such letter sets the status to `Ignore`);
+- whole-script lookalikes in scripts with no dedicated check (Greek, Armenian, and others): only Cyrillic and Thai have one.
+
+**What the `xn--` block filter adds.** Beyond blocking instead of displaying: it covers the four cases above, which Firefox displays as Unicode by default. `network.IDN_show_punycode = true` also covers them (display only). The cost is the same in both: every legitimate IDN is affected.
+
+#### §5 (Silverblue)
+
+**Is Firefox an RPM in the current image: still not confirmed from a package list.** The manifests live at `gitlab.com/fedora/ostree`, `pagure.io` and `quay.io`, none reachable. The newest manifest readable is a personal fork at Fedora 41 (2024-12-27): `common-packages.yaml:66` lists `- firefox`. Supporting evidence that an RPM Firefox is still maintained for the newest Firefox: FEDORA-SPEC, changelog `* Fri Dec 04 2026 … 162.0-1`. This does not prove the Fedora 45 Silverblue image contains it. Check on the machine: `rpm -q firefox`.
+
+**Profile directory: the XDG move is in released Firefox since 147.** FF-SRC tags: `toolkit/xre/nsXREDirProvider.cpp` at `FIREFOX_146_0_RELEASE` contains neither `MOZ_LEGACY_HOME` nor `XDG_CONFIG_HOME`; at `FIREFOX_147_0_RELEASE` it does. The `release` branch is 162.0.
+
+The legacy test is specific. `nsXREDirProvider.cpp:1377-1429`, `LegacyHomeExists`: "(1) $HOME/.<gAppData->vendor>/<gAppData->appName>", i.e. `~/.mozilla/firefox`. If it exists, or `MOZ_LEGACY_HOME=1` is in the environment (1329-1336), the legacy directory is used (1506-1515). Otherwise `$XDG_CONFIG_HOME` or `~/.config` (1483-1490).
+
+**Fedora does not force the legacy location.**
+- `toolkit/moz.configure:4423-4428`: `MOZ_LEGACY_HOME` is defined at build time only when `--with-user-appdir` is given explicitly or starts with a dot; the Linux default is `"mozilla"` (4400-4406).
+- FEDORA-SPEC (162.0-1) has no `--with-user-appdir`, no `MOZ_LEGACY_HOME`, no `--disable-system-policies`. AZL-FIREFOX `firefox-mozconfig` (22 lines) has none either.
+- AZL-FIREFOX `firefox.sh.in:65-68`: `if [ -d "$HOME/.mozilla" ]; then MOZ_CONFIG_DIR="$HOME/.mozilla" else MOZ_CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/mozilla"`.
+- FEDORA-SPEC changelog: "147.0.1-5 - Clean up firefox launch script and fix .mozilla location for mzbz#259356 / rhbz#2431665" and "149.0-6 - Fixed rhbz#2449217 - Firefox launch script does not use XDG_CONFIG_HOME for extensions."
+
+So on a new machine with no `~/.mozilla/firefox`, Fedora's RPM Firefox (147 or later) creates the profile under `~/.config/mozilla/firefox/`. If `~/.mozilla/firefox` is copied over from the old machine first, that is used instead.
+
+**`/etc/firefox/policies/policies.json` is read by Fedora's RPM.**
+- System policies are on unless disabled: `toolkit/moz.configure:4521-4526`, option `--disable-system-policies`, help "Disable reading policies from Windows registry, macOS's file system attributes, and /etc/firefox". Fedora's spec and mozconfig do not pass it.
+- `EnterprisePoliciesParent.sys.mjs:767-774`: on Linux with `MOZ_SYSTEM_POLICIES`, if `<SysConfD>/policies/policies.json` exists it is returned, and the `distribution/policies.json` in the installation directory is then not read at all (776-787 is only reached otherwise). The two files are not merged.
+- FEDORA-SPEC: `mkdir -p %{buildroot}/%{_sysconfdir}/%{name}/pref` and `%dir %{_sysconfdir}/%{name}`: the package owns `/etc/firefox`.
+
+**Fedora's own Flatpak of Firefox is built from the same spec** (FEDORA-SPEC has `%if 0%{?flatpak}` branches). Whether its Flatpak manifest declares the `org.mozilla.firefox.systemconfig` extension point is in a different repository (`src.fedoraproject.org/flatpaks/firefox`), not reachable.
+
+**Mozilla's Flatpak sets no `MOZ_LEGACY_HOME`** (`flatpak.py:107-109` passes only `--persist=.mozilla`, `DICPATH` and `MOZ_DBUS_APP_NAME`). By the rule above, a first run with no `~/.var/app/org.mozilla.firefox/.mozilla/firefox` would use `~/.var/app/org.mozilla.firefox/config/mozilla/firefox/`. Reasoned, not tested.
+
+#### §6 (uBlock by policy) — replaces the "What can be set" table and caveats
+
+**Start sequence** (1.77.4 `src/js/start.js:343-389`; same functions at SRC `97914bd`):
+
+1. `restoreAdminSettings()` (348): reads `adminSettings` and `toOverwrite`, writes the result into uBlock's local storage (`storage.js:1486-1488`), and rewrites "My filters" if different (1490-1505).
+2. `loadHiddenSettings()` (351): reads `advancedSettings`, `disableDashboard`, `disabledPopupPanelParts`.
+3. `toAdd` is read (355) and appended to the trusted sites in memory (155-171).
+4. Rules, switches and trusted sites are read from local storage (364-371): this is where step 1's values come into force.
+5. `loadSelectedFilterLists()` and `loadUserSettings()` (374-380); the latter applies the `userSettings` key.
+
+No step has a first-run condition. All managed values pass through a one-start-old cache (`platform/common/vapi-background.js:1445-1448`: "any changes to admin settings will require an extra extension restart to take effect"); only the first start, with no cache, reads the policy directly.
+
+| Key (all seven in `platform/common/managed_storage.json`) | What it can set | Applied | Does a change made in the UI survive a restart? | Code |
+|---|---|---|---|---|
+| `userSettings` (list of `[name, value]` string pairs) | Only names in `userSettingsDefault` (`background.js:103-130`): Settings-pane options, `importedLists`, `externalLists`, `advancedUserEnabled`, … Not the per-site switches: `noScripting`, `noRemoteFonts` etc. are not in that list | every start | No. The policy value replaces both stored value and default: `usUser[name] = usDefault[name] = value` | `storage.js:168-194` |
+| `advancedSettings` (same form) | Any advanced setting | every start | Cannot be changed in the dashboard (`storage.js:333`). A value stored before the policy existed can still win at load (bug at `storage.js:286`, `name` instead of `key`) | `storage.js:227-291` |
+| `disableDashboard`, `disabledPopupPanelParts` | Hide the dashboard / parts of the popup | every start | n/a | `storage.js:259-276` |
+| `toOverwrite.filterLists` | Selected lists; entries that look like URLs also become the imported lists | every start, only if the array is non-empty | No | `storage.js:1436-1450` |
+| `toOverwrite.trustedSiteDirectives` | Whole trusted-sites list, and the built-in defaults | every start, only if non-empty | No | `storage.js:1456-1462` |
+| `toOverwrite.filters` | Whole "My filters" text | every start, **also if the array is empty** (an empty array erases "My filters") | No | `storage.js:1491-1505` |
+| `toAdd.trustedSiteDirectives` | Extra trusted sites, appended | every start, in memory | The user's own entries survive; a policy entry the user removes comes back | `start.js:155-171` |
+| `adminSettings` (deprecated; JSON string or object) | `userSettings` (object), `selectedFilterLists`, `whitelist` or `netWhitelist`, `dynamicFilteringString`, `urlFilteringString`, `hostnameSwitchesString`, `userFilters` (string), `assetsBootstrapLocation` | every start, for each key present | No, for each key present; absent keys are left alone | `storage.js:1386-1506` |
+
+Where both exist, `toOverwrite` wins over `adminSettings` for lists, trusted sites and My filters (`if … else if` at 1436-1454, 1456-1469, 1491-1495).
+
+**Dynamic rules and switches: no supported key.** The schema has no property for them; `toOverwrite` has only `filters`, `filterLists`, `trustedSiteDirectives`. The `userSettings` key cannot reach them because the "default behaviour" checkboxes are derived from the switches (`ublock.js:71-75`), not stored as user settings. The only carrier is `adminSettings`, which WIKI `Deploying-uBlock-Origin` (line 18) files under "Deprecated approach -- avoid if you can".
+
+**Turning a "Back up to file" JSON into an `adminSettings` value.** The backup is written at `messaging.js:1008-1024`.
+
+| Backup field | Backup type | `adminSettings` | Change needed |
+|---|---|---|---|
+| `timeStamp`, `version` | number, string | not read | none (may be deleted) |
+| `userSettings` | object, modified settings only; contains `importedLists` (array) and `externalLists` (string) | read as an object (`storage.js:1422-1431`) | none |
+| `selectedFilterLists` | array | read as an array (1451-1453) | none |
+| `hiddenSettings` | object | **not read** | move each entry to the separate `advancedSettings` key as `["name", "value"]`, value as a string |
+| `whitelist` | array | read as an array (1463-1465); `netWhitelist` as a newline string also accepted (1466-1468) | none |
+| `dynamicFilteringString`, `urlFilteringString`, `hostnameSwitchesString` | strings | read as strings (1471-1484) | none |
+| `userFilters` | **array** of lines (`messaging.js:1023`) | read only if a **string** (`storage.js:1493`); an array is silently ignored | join the lines with `\n` |
+
+**Minimal `policies.json`: install uBlock from AMO, set the lists and trusted sites with supported keys only.** Put it at `/etc/firefox/policies/policies.json` (RPM Firefox).
+
+    {
+      "policies": {
+        "ExtensionSettings": {
+          "uBlock0@raymondhill.net": {
+            "installation_mode": "normal_installed",
+            "install_url": "https://addons.mozilla.org/firefox/downloads/latest/uBlock0@raymondhill.net/latest.xpi",
+            "private_browsing": true
+          }
+        },
+        "3rdparty": {
+          "Extensions": {
+            "uBlock0@raymondhill.net": {
+              "toOverwrite": {
+                "filterLists": [
+                  "user-filters",
+                  "ublock-filters",
+                  "ublock-badware",
+                  "ublock-privacy",
+                  "https://example.org/an-imported-list.txt"
+                ],
+                "trustedSiteDirectives": [
+                  "chrome-extension-scheme",
+                  "moz-extension-scheme",
+                  "example.com"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+
+- `filterLists`: paste the backup's `selectedFilterLists` array unchanged; URL entries become the imported lists (`storage.js:1440-1448`).
+- `trustedSiteDirectives`: paste the backup's `whitelist` array unchanged. It replaces the built-in entries too (`chrome-extension-scheme`, `moz-extension-scheme`, `background.js:173-176`), so keep them.
+- `private_browsing` needs Firefox 136 (POLICY-TEMPLATES `docs/index.md:3677`). `install_url` with the extension ID is the form the page recommends (3669).
+- With this file both lists are reset at every start. To add trusted sites without resetting, use `"toAdd": { "trustedSiteDirectives": [...] }` instead.
+- Not tested in a browser.
+
+**Installing by policy and configuring by "Restore from file" do not conflict**: a file with only the `ExtensionSettings` block puts no uBlock key in managed storage, so nothing is re-applied at start.
+
+#### §7 (LAN list)
+
+**Checked in the engine** (ENGINE 0.1.30, which does model `ipaddress=`; the IP address has to be set on the filtering context by hand, since the package's `matchRequest({originURL, url, type})` has no IP field). Main rule alone, then the whole list with the `cap_ipaddress` branch selected: same results.
+
+| Page | Request | Request IP | Blocked? |
+|---|---|---|---|
+| `router.example.org` | same hostname | 192.168.1.1 | no |
+| `router.example.org` | `api.router.example.org` (subdomain, same site) | 192.168.1.1 | **yes** |
+| `www.example.org` | `lan.example.org` (sibling, same site) | 10.0.0.5 | **yes** |
+| `www.example.com` | `myhome.dyndns.org` | 192.168.1.1 | yes |
+| `www.example.com` | `myhome.dyndns.org` | public, or not known | no |
+| `www.example.com` | `http://192.168.1.1/` (IP in the URL) | taken from the URL | yes |
+| `http://192.168.1.1/` | `http://192.168.1.2/` | 192.168.1.2 | **yes** (a page on a LAN IP is not in the excluded list) |
+| `localhost` or `nas.local` | `http://192.168.1.2/` | 192.168.1.2 | no (excluded by `domain=~localhost…|~local`) |
+| `www.example.com` | any host | 127.0.0.1 | yes (`lan` includes loopback) |
+| `www.example.com` | any host | fd12:3456::1 | yes |
+| `www.example.com` | any host | fe80::1, or 100.64.0.1 | **no** |
+| top-level navigation to `myhome.dyndns.org` | itself | 192.168.1.1 | no |
+| `www.example.com` | `http://fritz.box/` | not known | yes, by the named rule `||fritz.box^$3p,…` |
+
+So the router page behind a dynamic-DNS name works as long as page and resources share one hostname; a router UI split over two hostnames, or over two LAN IP addresses, is blocked.
+
+**What it adds to hard mode.** `strict3p` counts a different hostname of the same site as third-party (WIKI `Static-filter-syntax` table, lines 785-788: `www.example.org` → `subdomain.example.org`: `3p` no, `strict3p` yes). Hard mode's `* * 3p block` does not block that request, so a public site reaching a LAN address through its own subdomain is stopped by this list and not by hard mode.
+
+**When the main rule cannot work.** It needs the request's IP address (`static-net-filtering.js:3223-3224`: `if ( ipaddr === '' ) { return false; }`). uBlock resolves hostnames itself on Firefox, but skips that when the request goes through a proxy that does the DNS (`platform/firefox/vapi-background-ext.js:39-40`, `skipDNS`: `proxyInfo.proxyDNS` or a proxy type starting with `h`; line 187), and when the advanced setting `dnsResolveEnabled` is `false` (264-265). Then only the named-hostname rules and IPs written in the URL still match.
+
+#### a new section, "Restoring on a new machine"
+
+**"Restore from file" wipes first.** `messaging.js:1056-1065`: `io.rmrf()`, then `cacheStorage.clear()` and `vAPI.storage.clear()`; then it writes the file's contents and restarts the extension (1119). The backup holds no filter-list contents (fields at `messaging.js:1011-1024`), so every list, including imported ones, is downloaded again. Not tested: how long static filtering is incomplete after the restart.
+
+**What the file must contain to be accepted** (`src/js/settings.js:50-68`): `userSettings` as an object; `whitelist` as an array or `netWhitelist` as a string; `selectedFilterLists` as an array. `version` must be a string: the restore code calls `intFromVersion(userData.version)` (`messaging.js:1046`), which does `s.match(…)` (`vapi-background.js:60-61`) and throws on a missing value. A version at or below 1.31.3.11 gets `no-csp-reports: * true` appended to the switches (1044-1049). `userFilters` may be an array or a string (1111-1113).
+
+**Where uBlock keeps its data.** Settings and rules are in `storage.local`, which Firefox stores in an IndexedDB database named `webExtensions-storage-local` (FF-SRC `toolkit/components/extensions/ExtensionStorageIDB.sys.mjs:27`) inside the profile. Copying the whole profile carries it; the backup file is the supported route.
+
+**Firefox Sync does not carry the configuration automatically.** WIKI `Cloud-storage`: "uBO does not support auto-sync" (line 37); "you must expressly ask uBO to export to/import from cloud storage" (33); "One dashboard pane equals one dedicated cloud storage entry" (39); "please do not use cloud storage to replace uBO's backup feature" (45).
+
+
+### 9.3 Still unverified, and why
+
+- **Firefox is an RPM in the current (Fedora 44/45) Silverblue image.** No current manifest reachable. Exact failures:
+  - `git clone https://src.fedoraproject.org/rpms/firefox.git` → `CONNECT tunnel failed, response 403`
+  - `git clone https://pagure.io/workstation-ostree-config.git` → same 403
+  - `git clone https://gitlab.com/fedora/ostree/silverblue.git` → same 403
+  - `curl https://quay.io/v2/` → no connection (HTTP code 000)
+  - `github.com/fedora-silverblue/workstation-ostree-config`, `fedora-silverblue/silverblue`, `fedora-flatpaks/firefox`, `flathub/org.mozilla.firefox` → `could not read Username` (do not exist or are private)
+  - GitHub REST/GraphQL for `fedora-silverblue/issue-tracker` issue 288 → 403 "GitHub access to this repository is not enabled for this session"
+  - One web search found no Fedora 45 change moving Firefox to a Flatpak, and still describes the tracking issue (`gitlab.com/fedora/ostree/sig` issue 3) as archived. [search] only.
+- **Fedora's `firefox.sh.in` and `firefox-mozconfig` at 162.0.** Read only in Azure Linux's copy at 161.0, which is not a pure mirror. The spec itself (162.0-1) was read from the lookaside mirror and agrees.
+- **Fedora's Flatpak of Firefox and the `systemconfig` extension point**: manifest repository unreachable (403 above).
+- **Per-user managed-storage manifest under XDG**: MDN-NATIVE still gives `~/.mozilla/managed-storage/<name>.json` (line 460). I did not read the code that locates it, so whether a Firefox using `~/.config/mozilla` looks there is unknown.
+- **All uBlock policy behaviour, the `storage.js:286` bug, the cache delay, and the `policies.json` example**: code reading only; no Firefox was run.
+- **IDN display cases**: reasoned from `IsLabelSafe`; no browser test. I did not check which individual Latin lookalike characters carry "restricted" identifier status.
+- **CISA, NSA, FBI texts** stay [search]. WebFetch: `getaddrinfo ENOTFOUND` for `www.ic3.gov`, `www.cisa.gov`, `media.defense.gov`; these hosts have to be allowed in the session's network settings. One search summary gives the FBI bullet as "Use an ad blocking extension when performing internet searches."
+- **uBlock's `storage.local` location on disk** (`<profile>/storage/default/moz-extension+++<uuid>/idb/`): I confirmed only the database name; the directory layout is from memory, so I left it out of section B.

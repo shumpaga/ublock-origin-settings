@@ -4,7 +4,7 @@ Status: every item is **OPEN** until the owner of this config chooses. Nothing i
 
 Already decided (2026-12-07): Firefox desktop; hard mode; this public repo holds generic content only (private hostnames stay out).
 
-Evidence links: "A §n" is [`audit/current-config-audit.md`](audit/current-config-audit.md), "R1" to "R7" are the files in [`research/`](research/). [E] engine test, [E+L] engine test with uBlock's own lists loaded, [S] source code or documentation.
+Evidence links: "A §n" is [`audit/current-config-audit.md`](audit/current-config-audit.md), "R1" to "R8" are the files in [`research/`](research/). [E] engine test, [E+L] engine test with uBlock's own lists loaded, [S] source code or documentation.
 
 ## How this file was reviewed (2026-12-07)
 
@@ -20,7 +20,7 @@ The first recommendations were challenged in a red-team pass. For each item: a *
 | D4 | Lines with no effect | Delete them; working Google sign-in rules for claude.ai and Notion instead (R7 §1) | answered |
 | D5 | Netflix | JavaScript on for `www.netflix.com`, five content domains instead of "all third parties" (R7 §2) | answered |
 | D6 | IDN (`xn--`) filters | Replace with two hostname-only filters | no |
-| D7 | Datadog filters | Add the nine hosts from Datadog's SDK source | no |
+| D7 | Datadog filters | Explicit host set plus two relay patterns (R8), `$third-party` on Datadog's own domains | optional: do you use Datadog's own site? |
 | D8 | Social and sign-in filters | Social: upstream's corrected forms, `$important` everywhere. Sign-in block filters: remove (hard mode already blocks them) | no |
 | D9 | Five advanced settings | Back to default | no |
 | D10 | Filter lists | Keep the big lists; remove "BadBlock – Unsafe" and "Block third party fonts" (plus 4 replacement filters) | no |
@@ -28,7 +28,7 @@ The first recommendations were challenged in a red-team pass. For each item: a *
 | N1 | JavaScript switch scope | Google: JavaScript on for 13 named hostnames, not all of `google.com` (R7 §3) | answered |
 | N2 | `@@||googlevideo.com^$domain=youtube.com` | Delete | no |
 | N3 | Firefox settings outside uBlock | Pointers only, in the README | no |
-| N4 | How a new machine is set up | "Restore from file", not enterprise policy | no |
+| N4 | How a new machine is set up | "Restore from file"; optional install-only policy | no |
 
 Answers from the owner (2026-12-07):
 
@@ -117,27 +117,21 @@ Engine: these block pages, popups, frames, scripts and images on every `xn--` ho
 
 **Challenge.** Blocking every IDN also blocks legitimate accented domains. For a reader of mostly ASCII-domain sites that cost is low, and the warning page leaves the choice to you.
 
+**What it adds over Firefox (R5 §9, IDN).** By default Firefox already shows the classic all-Cyrillic lookalike as Punycode, but still displays in Unicode: a Latin label with an accented lookalike letter, a Cyrillic lookalike under `.ru`, `.ua` and five other TLDs, a Cyrillic label with one letter outside its lookalike set, and Greek or Armenian lookalikes. The filters block all of these.
+
 **Verdict.** The two lines above. Firefox's own complement, outside uBlock: `network.IDN_show_punycode = true` (ARKENFOX-USERJS 2619, "use Punycode in Internationalized Domain Names to eliminate possible spoofing").
 
 ## D7. Datadog
 
 **Evidence.** `||datadoghq.com^` and `||datadoghq.eu^` do not match the browser intake or SDK hosts, which are separate domains (A §3.2). [E]
 
-**Verdict.** Add the hosts built by Datadog's own SDK (DATADOG-SDK: intake host `browser-intake-<site>`, CDN `www.datadoghq-browser-agent.com`), as explicit lines that cannot over-match:
+**Corrected after an in-depth pass (R8 Part 1).** The nine lines proposed earlier blocked only 35 of 44 real-shaped SDK URLs in the engine. Three further findings:
 
-```
-||datadoghq-browser-agent.com^$important
-||browser-intake-datadoghq.com^$important
-||browser-intake-us3-datadoghq.com^$important
-||browser-intake-us5-datadoghq.com^$important
-||browser-intake-ap1-datadoghq.com^$important
-||browser-intake-ap2-datadoghq.com^$important
-||browser-intake-datadoghq.eu^$important
-||browser-intake-ddog-gov.com^$important
-||browser-intake-us2-ddog-gov.com^$important
-```
+- The two current filters have no `$third-party`, so they also block Datadog's own website (`app.datadoghq.com`, `docs.datadoghq.com`) as pages. [E]
+- Most Datadog hosts are already in the enabled lists. What custom lines add is `$important`, which overrides EasyPrivacy's exceptions that allow Datadog on about a dozen sites, plus hosts no list has.
+- A site relaying Datadog through its own domain with the SDK's `proxy` string option always produces `?ddforward=` in the URL, which a pattern filter blocks on any host. A relay written as a function, or an SDK bundled into the site's own script, cannot be identified by network filtering; only JavaScript being off stops those.
 
-Limit: a site can relay Datadog data through its own domain (the SDK's `proxy` option); no hostname filter catches that. In hard mode these hosts are already blocked except on sites with a third-party `noop` (Notion today).
+**Verdict.** The explicit set in R8 Part 1 §C, variant 1 (12 host lines with `$third-party` on the three Datadog domains, the two relay patterns, and the optional staging/legacy lines): 44 of 44 blocked, the two unrelated-host controls not blocked. [E] Open point for the owner: `$third-party` lets you open Datadog's own site; if you never use it, the lines can stay without it. Note that BadBlock's own `||datadoghq.com^` blocks that site as a page regardless.
 
 ## D8. Social and sign-in filters
 
@@ -174,6 +168,10 @@ HaGeZi's own FAQ supports the combination in use (HAGEZI): "Whenever you can, pa
 **Strict position.** Fewer lists, fewer parties: drop anything redundant or that weakens other lists.
 
 **Challenge.** Dropping one of the three big lists would lose a third or more of its entries; they are not redundant with each other.
+
+**In-depth pass (R8 Part 2).** HaGeZi's cheat sheet names the owner's exact combination for browsers and low-memory devices ("Ultimate Mini + TIF Mini"), rates Ultimate's breakage risk "High", and says nothing about oisd. oisd's own FAQ says to keep a browser blocker's default lists alongside it. Measured: the two minis cover 64.5% of oisd big; even the full HaGeZi ULTIMATE + full TIF cover only 78.6%, so **oisd is not made redundant by HaGeZi**, in either size. With every other enabled list loaded, 44,856 oisd hosts (21%) are blocked by nothing else, mostly phishing and malware pages on shared hosting (an upper bound: uBlock's CNAME check on Firefox may catch some). In uBlock's engine, oisd big costs about 1 MB and 0.3 s of compile time; switching ULTIMATE mini to the full ULTIMATE costs about the same and adds 122,663 entries; the full TIF costs about 16 MB more and doubles compile time.
+
+**Optional upgrade, for the owner to choose:** replace HaGeZi ULTIMATE mini by the full ULTIMATE (same memory order, more coverage; HaGeZi states the breakage risk already comes with the mini). Not included in the verdict below unless chosen.
 
 **Verdict.** Remove "BadBlock – Unsafe" and "Block third party fonts". Keep the rest. To keep what the fonts list did on relaxed sites, add to "My filters": `||fonts.googleapis.com^$3p`, `||fonts.gstatic.com^$3p`, `||typekit.net^$3p`, `||fonts.net^$3p` (to be engine-tested against the Google rules of R7 when the config is built).
 
@@ -213,4 +211,6 @@ Outside uBlock, so outside this repo's config, listed in the README as pointers 
 
 **Challenge.** Hard mode needs frequent small rule additions from the popup; with policy each one would also have to be written into a root-owned file or be lost on restart. The only key that carries the rules is deprecated.
 
-**Verdict.** "Restore from file" with the backup this repo generates. Policy stays documented in R5 as an option, not used.
+**In-depth pass (R5 §9).** Confirmed in the 1.77.4 code: no supported policy key can set dynamic rules or switches; every policy key is re-applied at every start, so changes made in the UI are lost for each key the policy contains; an empty `toOverwrite.filters` erases "My filters"; a changed policy takes two starts to apply. A policy containing only `ExtensionSettings` (install uBlock, allow it in private windows) puts no uBlock key in managed storage and does not conflict with "Restore from file".
+
+**Verdict.** "Restore from file" with the backup this repo generates, optionally preceded by an install-only policy (`/etc/firefox/policies/policies.json`, read by Fedora's RPM Firefox). The generated backup must carry a `version` string, or the restore fails; restoring wipes cached lists, so all lists are downloaded again.

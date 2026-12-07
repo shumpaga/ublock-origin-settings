@@ -45,9 +45,12 @@ Permalink form for SRC: `https://github.com/gorhill/uBlock/blob/97914bd8228b5009
 | MDN-NATIVE | MDN, WebExtensions native manifests | https://github.com/mdn/content/blob/1529219f77173c07df568b8aa55caab4ae1f3cce/files/en-us/mozilla/add-ons/webextensions/native_manifests/index.md |
 | SILVERBLUE-DOCS | Fedora Silverblue documentation source: `modules/ROOT/pages/faq.adoc`, `technical-information.adoc` | https://github.com/fedora-silverblue/silverblue-docs (commit `45d3028df12db4bd4d19af7e3bd48deec3229a3e`, 2026-01-09) |
 | FLATPAK-DOCS | Flatpak documentation source: `docs/extension.rst`, `docs/sandbox-permissions.rst`, `docs/conventions.rst` | https://github.com/flatpak/flatpak-docs (commit `5a6b0c1df0921e503b75b2f6e4bdf335404c0989`, 2026-12-01) |
-| DATADOG-SDK | Datadog browser SDK: `packages/js-core/src/transport/intakeSites.ts`, `endpointBuilder.ts`, `README.md` | https://github.com/DataDog/browser-sdk (commit `30cd7b7ddf529cd2b76ce8b639dc6926124b7b42`) |
+| DATADOG-SDK | Datadog browser SDK: `packages/js-core/src/transport/intakeSites.ts`, `endpointBuilder.ts`, `README.md` | https://github.com/DataDog/browser-sdk (commit `30cd7b7ddf529cd2b76ce8b639dc6926124b7b42`, v7.19.0; tags v1.0.0, v1.26.3, v2.18.0, v3.11.0, v4.50.1, v5.35.1, v6.33.0 for older hosts) |
 | HAGEZI | HaGeZi DNS blocklists, `README.md`, `FAQ.md`, `sources.md` | https://github.com/hagezi/dns-blocklists (commit `f9bf8980be6fe075526733b9192e8a0bcd3b3800`) |
 | BADBLOCK | BadBlock repository, `pages` branch and README | https://codeberg.org/celenity/BadBlock (commit `ab58b46ad48893c916f34f56d7b4f9ac254a0dbb`, 2026-10-04) |
+| FEDORA-SPEC | Fedora's Firefox RPM spec, via a mirror of Fedora's spec files, `specs/firefox.spec` (Firefox 162.0-1) | https://github.com/major/fedora-rpm-specs (commit `f1b7811a`, 2026-12-06) |
+| AZL-FIREFOX | Azure Linux's copy of Fedora's Firefox packaging (`firefox-mozconfig`, `firefox.sh.in`); not a pure mirror | https://github.com/microsoft/azurelinux, branch `4.0`, `specs/f/firefox/` (commit `db4b116c`, 2026-12-06) |
+| OISD | oisd repository and the FAQ, setup and included-lists pages of oisd.nl | https://github.com/sjhgvr/oisd (commit `d56d75e8636c5449b7218c8d3fd7625513f22518`), https://oisd.nl (read 2026-12-07) |
 | V2FLY | Community domain list, `data/netflix`, `data/google` (used only as a starting list of hostnames) | https://github.com/v2fly/domain-list-community (commit `3b638b5`, 2026-12-05) |
 
 PG-SRC also covers `docs/desktop-browsers.md` and `docs/browser-extensions.md` (same commit).
