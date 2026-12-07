@@ -7,12 +7,13 @@ Work in progress towards a verified, restorable uBlock Origin configuration (Fir
 | [`sources.md`](sources.md) | Every source cited, with the exact version read | done |
 | [`research/01-ubo-reference.md`](research/01-ubo-reference.md) | How uBlock decides: order of evaluation, rule precedence, trust, backup format | done |
 | [`research/02-advanced-settings.md`](research/02-advanced-settings.md) | Advanced settings: defaults, documentation, the six that differ | done |
-| [`research/03-filter-lists.md`](research/03-filter-lists.md) | The 33 enabled lists | partial (overlap, licences missing) |
+| [`research/03-filter-lists.md`](research/03-filter-lists.md) | The 33 enabled lists, measured overlap | partial (licences missing) |
 | [`research/04-third-party-services.md`](research/04-third-party-services.md) | What CAPTCHAs and Google sign-in need, from vendor docs | partial (no vendor docs for YouTube, Netflix, Notion, claude.ai, GitHub) |
 | [`research/05-threat-model.md`](research/05-threat-model.md) | What security sources recommend | incomplete (Mozilla, Fedora, EFF, ANSSI not read) |
-| [`audit/current-config-audit.md`](audit/current-config-audit.md) | What each line of the current config does, with evidence | done except browser checks |
+| [`research/06-dns-vpn.md`](research/06-dns-vpn.md) | DNS-level blocking and the VPN: what each adds to uBlock | done (some vendor pages read only through search summaries) |
+| [`audit/current-config-audit.md`](audit/current-config-audit.md) | What each line of the current config does, with evidence; the former browser checks resolved | done |
 | [`audit/engine-output-2026-12-07.txt`](audit/engine-output-2026-12-07.txt) | Raw output of the engine test | done |
-| [`decisions.md`](decisions.md) | Choices to make, with options | all open |
+| [`decisions.md`](decisions.md) | Choices to make, red-team reviewed, with a recommended verdict each | all open; 3 questions for the owner |
 
 To re-run the engine test on a backup exported from uBlock (Settings, "Back up to file"):
 

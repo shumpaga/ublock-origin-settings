@@ -1,4 +1,5 @@
 Engine: @gorhill/ubo-core, public suffix list 2026-12-05_15-43-10_UTC (self-test passed)
+Trusted sites: (none)
 
 ## CAPTCHAs on a site where JavaScript is OFF (any site you did not enable)
 - Turnstile loader script (URL from Cloudflare docs)
@@ -108,31 +109,43 @@ Engine: @gorhill/ubo-core, public suffix list 2026-12-05_15-43-10_UTC (self-test
     on page https://www.jetbrains.com/
     => BLOCKED  (dynamic: block [* * 3p-script block])
 
-## Tabless requests (uBlock's own list downloads appear in this scope)
-- list download from a noop'ed host
+## uBlock's own list downloads (Firefox: source is uBlock's own context '<uuid>.moz-extension-scheme', not 'behind-the-scene'; the uuid differs per install, a fake one is used here)
+- list from gitlab.com (6 imported lists)
+    xmlhttprequest  https://gitlab.com/hagezi/mirror/-/raw/main/dns-blocklists/adblock/dyndns.txt
+    on page http://00000000-0000-0000-0000-000000000000.moz-extension-scheme/
+    => ALLOWED  (dynamic: noop [* gitlab.com * noop]; static: no match)
+- uBlock lists, EasyList, EasyPrivacy (main host)
+    xmlhttprequest  https://ublockorigin.github.io/uAssetsCDN/filters/filters.min.txt
+    on page http://00000000-0000-0000-0000-000000000000.moz-extension-scheme/
+    => ALLOWED  (dynamic: noop [* ublockorigin.github.io * noop]; static: no match)
+- CDN copy of the same lists
+    xmlhttprequest  https://cdn.jsdelivr.net/gh/uBlockOrigin/uAssetsCDN@main/filters/filters.min.txt
+    on page http://00000000-0000-0000-0000-000000000000.moz-extension-scheme/
+    => ALLOWED  (dynamic: noop [* jsdelivr.net * noop]; static: no match)
+- AdGuard Mobile list
+    xmlhttprequest  https://filters.adtidy.org/extension/ublock/filters/11.txt
+    on page http://00000000-0000-0000-0000-000000000000.moz-extension-scheme/
+    => ALLOWED  (dynamic: noop [* adtidy.org * noop]; static: no match)
+- BadBlock (first pass, by its own name)
+    xmlhttprequest  https://badblock.celenity.dev/abp/unsafe.txt
+    on page http://00000000-0000-0000-0000-000000000000.moz-extension-scheme/
+    => ALLOWED  (dynamic: noop [* celenity.dev * noop]; static: no match)
+- BadBlock (second pass, by its CNAME target as seen from the research environment)
+    xmlhttprequest  https://cdn.calibour.net/abp/unsafe.txt
+    on page http://00000000-0000-0000-0000-000000000000.moz-extension-scheme/
+    => BLOCKED  (dynamic: block [* * 3p block])
+- oisd big
+    xmlhttprequest  https://big.oisd.nl/
+    on page http://00000000-0000-0000-0000-000000000000.moz-extension-scheme/
+    => ALLOWED  (dynamic: noop [* oisd.nl * noop]; static: no match)
+- Public suffix list asset (no noop covers this host)
+    xmlhttprequest  https://publicsuffix.org/list/public_suffix_list.dat
+    on page http://00000000-0000-0000-0000-000000000000.moz-extension-scheme/
+    => BLOCKED  (dynamic: block [* * 3p block])
+- Same request from the 'behind-the-scene' scope, for comparison (Firefox does not use it for list downloads)
     xmlhttprequest  https://gitlab.com/hagezi/mirror/-/raw/main/dns-blocklists/adblock/dyndns.txt
     on page https://behind-the-scene/
     => ALLOWED  (dynamic: noop [* gitlab.com * noop]; static: no match)
-- list download from ublockorigin.github.io
-    xmlhttprequest  https://ublockorigin.github.io/uAssetsCDN/filters/filters.min.txt
-    on page https://behind-the-scene/
-    => ALLOWED  (dynamic: noop [* ublockorigin.github.io * noop]; static: no match)
-- list download from a host with NO noop (easylist.to)
-    xmlhttprequest  https://easylist.to/easylist/easylist.txt
-    on page https://behind-the-scene/
-    => BLOCKED  (dynamic: block [* * 3p block])
-- list download from filters.adtidy.org
-    xmlhttprequest  https://filters.adtidy.org/extension/ublock/filters/17.txt
-    on page https://behind-the-scene/
-    => ALLOWED  (dynamic: noop [* adtidy.org * noop]; static: no match)
-- list download from badblock.celenity.dev
-    xmlhttprequest  https://badblock.celenity.dev/abp/unsafe.txt
-    on page https://behind-the-scene/
-    => ALLOWED  (dynamic: noop [* celenity.dev * noop]; static: no match)
-- list download from big.oisd.nl
-    xmlhttprequest  https://big.oisd.nl/
-    on page https://behind-the-scene/
-    => ALLOWED  (dynamic: noop [* oisd.nl * noop]; static: no match)
 
 ## Fonts
 - Google font on mail.google.com

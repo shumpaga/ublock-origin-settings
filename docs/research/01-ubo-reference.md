@@ -63,7 +63,7 @@ WIKI `Blocking-mode:-hard-mode`:
 
 > You no longer depend mostly on 3rd-party filter lists to dictate what is blocked or not. The static filter lists are still used to mop up whatever network requests is not blocked in this mode -- so double protection.
 
-## 5. Tabless ("behind-the-scene") requests, including uBlock's own list downloads
+## 5. Tabless requests, and where uBlock's own list downloads really land
 
 WIKI `Behind-the-scene-network-requests`:
 
@@ -93,7 +93,23 @@ const hostnameSwitchesDefault = [
 // plus, on Firefox:  'no-csp-reports: * true'
 ```
 
-So a stock uBlock install exempts the tabless scope from dynamic filtering (static filters still apply). **Unknown, to be confirmed in the browser:** whether Firefox shows uBlock its own list-download requests in this scope today. The wiki says so but flags that text as outdated; the source does not settle it.
+So a stock uBlock install exempts the `behind-the-scene` source from dynamic filtering (static filters still apply).
+
+**On Firefox, uBlock's list downloads do not have the `behind-the-scene` source.** Traced in the 1.77.4 release (the version in the backup) and in SRC; the wiki passage quoted above describes an older design and is marked outdated:
+
+1. Every list or asset download is an `XMLHttpRequest` made by uBlock's background page (1.77.4 `src/js/assets.js`, `assets.fetch`); differential updates are `fetch()` calls from a worker it starts (`src/js/diff-updater.js`).
+2. Firefox passes an extension's own requests to that extension's own `webRequest` listeners, with `tabId` -1 and `documentUrl` set to the extension's page (`moz-extension://<uuid>/...`).
+3. uBlock derives the source from that `documentUrl` (1.77.4 `src/js/background.js`, tabless branch) and maps the unknown scheme to the fake hostname `<uuid>.moz-extension-scheme` (`src/js/tab.js`: "we map unknown schemes into a fake '{scheme}-scheme' hostname").
+4. Tabless requests go to `onBeforeBehindTheSceneRequest()`; one whose origin ends in `-scheme` is filtered only when "I am an advanced user" is on (`src/js/traffic.js`, comment citing uBlock-issues #339).
+5. The stock trusted-site directive `moz-extension-scheme` matches that source, and a trusted source is not filtered at all (`src/js/pagestore.js`: `if ( this.isTrusted(fctxt) ) { return 0; }`; `src/js/trusted-sites.js`).
+6. If a download is not blocked, Firefox's uBlock resolves the hostname and checks the request again under its CNAME target, with the same source (`platform/firefox/vapi-background-ext.js`, `onAfterDNSResolution`). A CNAME inside the same registrable domain is skipped (`cnameIgnore1stParty`, default `true`).
+
+Consequences:
+
+- The seven `behind-the-scene` rules do not cover list downloads on Firefox; the `moz-extension-scheme` trusted directive does. Engine runs with the source `<uuid>.moz-extension-scheme` confirm both: [`../audit/engine-output-2026-12-07.txt`](../audit/engine-output-2026-12-07.txt), section "uBlock's own list downloads".
+- With advanced mode on, hard-mode rules and no trusted directive, list downloads need their own exemption.
+- In 1.77.4 the `behind-the-scene` source remains only for tabless requests with no `documentUrl` and as a fallback for tab requests whose page is unknown; no concrete Firefox request of the first kind was identified.
+- Requests made before uBlock's `webRequest` listener starts, such as lists fetched at start-up right after a restore (which wipes the cache), are not filtered at all (1.77.4 `src/js/start.js`: lists are loaded before `webRequest.start()`).
 
 ## 6. Which filters need a "trusted" list
 

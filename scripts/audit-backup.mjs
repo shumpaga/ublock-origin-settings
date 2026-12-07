@@ -20,15 +20,31 @@ const DYN = ['-', 'block', 'allow', 'noop'];
 const STA = ['no match', 'BLOCK', 'allow (exception)'];
 const host = u => new URL(u).hostname;
 
+// Trusted sites ("whitelist" in a backup). Only hostname directives are
+// modelled: one matches the page hostname itself or any subdomain of it
+// (src/js/trusted-sites.js). uBlock's own context on Firefox has the page
+// hostname '<uuid>.moz-extension-scheme', which the stock directive
+// 'moz-extension-scheme' matches (src/js/tab.js, src/js/background.js).
+const trusted = (backup.whitelist || backup.netWhitelist || [])
+  .map(s => s.trim()).filter(s => s !== '' && s.startsWith('#') === false);
+for (const d of trusted) {
+  if (/[/:*]/.test(d)) { throw new Error(`trusted-site directive not modelled: ${d}`); }
+}
+const trustedBy = hn => trusted.find(d => hn === d || hn.endsWith('.' + d));
+console.log(`Trusted sites: ${trusted.length ? trusted.join(', ') : '(none)'}`);
+
 // Same order as uBlock's PageStore.filterRequest() (src/js/pagestore.js):
 //   1. trusted site  2. no-csp-reports (request hostname)  3. no-remote-fonts
 //   (page hostname)  4. no-scripting (page hostname, EVERY script request,
 //   first- or third-party)  5. dynamic rules  6. static filters, only if
 //   dynamic says nothing (0) or noop (3).
-// Not modelled: trusted sites (the backup has none), dynamic URL rules (the
-// backup has none), CNAME uncloaking, redirects, cosmetic/scriptlet filters.
+// Not modelled: dynamic URL rules (the backup has none), the CNAME second
+// pass (evaluate the CNAME target as its own request instead), redirects,
+// cosmetic/scriptlet filters.
 function evaluate(pageURL, url, type) {
   const src = host(pageURL), des = host(url);
+  const t = trustedBy(src);
+  if (t !== undefined) { return `NOT FILTERED (trusted site [${t}])`; }
   if (type === 'csp_report' && sw.evaluateZ('no-csp-reports', des)) {
     return `BLOCKED by switch  [${sw.toLogData().raw}]`;
   }

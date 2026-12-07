@@ -30,7 +30,22 @@ Permalink form for SRC: `https://github.com/gorhill/uBlock/blob/97914bd8228b5009
 | ID | What | URL / version |
 |---|---|---|
 | ARKENFOX | Arkenfox wiki, 4.1 Extensions | https://github.com/arkenfox/user.js/wiki/4.1-Extensions (wiki commit `164f93110116be0e491021d6e7e3e09d047c13bd`, 2026-11-14) |
+| ARKENFOX-USERJS | Arkenfox `user.js` (Firefox preferences, with comments) | https://github.com/arkenfox/user.js/blob/06914fb7d2d4904f078995005b65745ec9861bfc/user.js (commit `06914fb`, 2026-10-31) |
 | PG | Privacy Guides, Browser Extensions | https://www.privacyguides.org/en/browser-extensions/ |
+| PG-SRC | Privacy Guides website source: `docs/basics/vpn-overview.md`, `docs/advanced/dns-overview.md`, `docs/dns.md`, `docs/vpn.md` | https://github.com/privacyguides/privacyguides.org (commit `9f16d45a054dbe72183633e78ab29b2855f4d1a2`, 2026-11-25) |
+| MDN-PROXY | MDN, WebExtensions `proxy` API | https://github.com/mdn/content/blob/1529219f77173c07df568b8aa55caab4ae1f3cce/files/en-us/mozilla/add-ons/webextensions/api/proxy/index.md (commit `1529219`, 2026-12-05) |
+
+### Read only through search-engine summaries ([search])
+
+These pages could not be opened from the research environment. Facts taken from them are marked [search] where used.
+
+| What | URL |
+|---|---|
+| Dashlane support, Hotspot Shield VPN | https://support.dashlane.com/hc/articles/360001158385 |
+| Hotspot Shield, VPN for Linux | https://www.hotspotshield.com/vpn/vpn-for-linux/ |
+| CDT, complaint to the FTC on Hotspot Shield VPN (7 August 2017) | https://cdt.org/insights/cdts-complaint-to-the-ftc-on-hotspot-shield-vpn/ |
+| Mozilla support, DNS over HTTPS protection levels | https://support.mozilla.org/kb/dns-over-https |
+| Fedora docs, Silverblue getting started (package layering) | https://docs.fedoraproject.org/en-US/fedora-silverblue/getting-started/ |
 
 ## The project this repo was forked from
 

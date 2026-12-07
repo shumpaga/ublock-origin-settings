@@ -60,7 +60,18 @@ All 12 URLs returned HTTP 200.
 
 - **BadBlock is the least recently updated.** "Unsafe" is dated 4 June 2026 and "BadBlock" 4 October 2026, while both declare `Expires: 1 hour`. The author's own Phoenix project (PHOENIX, updated 2026-11-13) now loads these lists from `gitlab.com/celenityy/BadBlock/-/raw/pages/abp/...`, not from `badblock.celenity.dev`. Whether the two locations serve the same file was not compared.
 - **The forked guide recommends two of these lists only conditionally.** README: "if you don't have a DNS content blocking solution in place ..., you could also use" HaGeZi Most Abused TLDs and OISD Big. Both are enabled here.
-- **Three large multi-purpose lists are stacked**: HaGeZi ULTIMATE mini (140830), HaGeZi TIF mini (134760), oisd big (214110), plus BadBlock (16473). Their overlap has not been measured.
+- **Three large multi-purpose lists are stacked**: HaGeZi ULTIMATE mini (140830), HaGeZi TIF mini (134760), oisd big (214110), plus BadBlock (16473). Overlap, measured on 2026-12-07 copies, counting only plain `||hostname^` entries and treating an entry as covered when the same hostname or a parent domain is in another list:
+
+  | List | Hostname entries | Also blocked by the other four lists | Blocked by this list only |
+  |---|---|---|---|
+  | oisd big | 214,106 | 65.2% | 34.8% |
+  | HaGeZi ULTIMATE mini | 140,830 | 44.9% | 55.1% |
+  | HaGeZi TIF mini | 134,760 | 65.3% | 34.7% |
+  | BadBlock | 14,148 | 31.9% | 68.1% |
+  | BadBlock – Unsafe | 656 | 100% | 0% |
+
+  Each large list still contributes a third or more of entries that no other list here has. **BadBlock – Unsafe adds nothing while BadBlock is enabled:** all 656 of its hostname entries are also in BadBlock alone.
+- **BadBlock probably does not update today.** As seen from the research environment's DNS, `badblock.celenity.dev` is a CNAME for a host on another registrable domain. Firefox's uBlock re-checks a request under its CNAME target, and in this config that target is blocked by `* * 3p block` (see `../audit/current-config-audit.md` §2.2). Not observed in a browser; it depends on the DNS answer the browser gets.
 - **HaGeZi Most Abused TLDs blocks whole top-level domains.** HaGeZi DynDNS blocks dynamic-DNS providers. The domain of the router's dynamic-DNS provider was searched for in the HaGeZi DynDNS, TIF, ULTIMATE and Most Abused TLDs files and not found, so those four lists do not block the router today.
 - Phoenix's current default selection differs from this config in two visible ways: it enables **BadBlock+** rather than BadBlock, and it leaves **HaGeZi Most Abused TLDs** and the HaGeZi **TIF** lists unchecked by default.
 
@@ -74,6 +85,5 @@ uBlock ships a guard against a list author switching uBlock off: WIKI `Static-fi
 
 ## Not done yet
 
-- Overlap measurement between the large lists.
 - Licence of each list (HaGeZi and FMHY declare a licence URL in the header; the others were not checked).
 - Known-breakage history per list.
