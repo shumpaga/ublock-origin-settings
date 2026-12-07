@@ -7,13 +7,14 @@ Work in progress towards a verified, restorable uBlock Origin configuration (Fir
 | [`sources.md`](sources.md) | Every source cited, with the exact version read | done |
 | [`research/01-ubo-reference.md`](research/01-ubo-reference.md) | How uBlock decides: order of evaluation, rule precedence, trust, backup format | done |
 | [`research/02-advanced-settings.md`](research/02-advanced-settings.md) | Advanced settings: defaults, documentation, the six that differ | done |
-| [`research/03-filter-lists.md`](research/03-filter-lists.md) | The 33 enabled lists, measured overlap | partial (licences missing) |
+| [`research/03-filter-lists.md`](research/03-filter-lists.md) | The 33 enabled lists, measured overlap, licences | done |
 | [`research/04-third-party-services.md`](research/04-third-party-services.md) | What CAPTCHAs and Google sign-in need, from vendor docs | partial (no vendor docs for YouTube, Netflix, Notion, claude.ai, GitHub) |
-| [`research/05-threat-model.md`](research/05-threat-model.md) | What security sources recommend | incomplete (Mozilla, Fedora, EFF, ANSSI not read) |
+| [`research/05-threat-model.md`](research/05-threat-model.md) | What security sources recommend, what uBlock does not cover, Firefox on Fedora Silverblue, setup by policy | done |
 | [`research/06-dns-vpn.md`](research/06-dns-vpn.md) | DNS-level blocking and the VPN: what each adds to uBlock | done (some vendor pages read only through search summaries) |
+| [`research/07-per-site-rules.md`](research/07-per-site-rules.md) | Narrowest rules for Google sign-in, Netflix, Google and YouTube, with a browser checklist | done; 10 checks to run after restore |
 | [`audit/current-config-audit.md`](audit/current-config-audit.md) | What each line of the current config does, with evidence; the former browser checks resolved | done |
 | [`audit/engine-output-2026-12-07.txt`](audit/engine-output-2026-12-07.txt) | Raw output of the engine test | done |
-| [`decisions.md`](decisions.md) | Choices to make, red-team reviewed, with a recommended verdict each | all open; 3 questions for the owner |
+| [`decisions.md`](decisions.md) | Choices to make, red-team reviewed, with a recommended verdict each | questions answered; verdicts await the owner's approval |
 
 To re-run the engine test on a backup exported from uBlock (Settings, "Back up to file"):
 

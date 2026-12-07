@@ -62,7 +62,7 @@ Observations:
 
 ### 2.3 CAPTCHAs
 
-`* www.gstatic.com * noop` is the only global CAPTCHA-related rule. The forked guide also lists `* challenges.cloudflare.com * noop` and `* www.google.com * noop`; the backup does not have them.
+`* www.gstatic.com * noop` is the only global CAPTCHA-related rule. It is also what lets Google's own pages load `www.gstatic.com`: there is no `google.com www.gstatic.com` rule. [E] The forked guide also lists `* challenges.cloudflare.com * noop` and `* www.google.com * noop`; the backup does not have them.
 
 On a site where JavaScript is off (every site not in section 1), every CAPTCHA script is blocked by `no-scripting` before any rule is read, and CAPTCHA frames by `* * 3p-frame block`. No global rule could make a CAPTCHA work there. [E]
 
@@ -144,7 +144,7 @@ The file as exported is plain uBlock syntax. The Markdown-link fragments seen in
 
 | Filter | What it does | Evidence |
 |---|---|---|
-| `@@||googlevideo.com^$domain=youtube.com` | **Cancels uBlock's own YouTube video-ad filters**: with uBlock's Ads list loaded, `||googlevideo.com/initplayback?source=youtube&*c=TVHTML5&*oad=$xhr,domain=youtube.com` and `*_ad_$media,domain=youtube.com,3p` block their test requests; adding this exception allows both. Normal video requests are not blocked by those lists with or without it. Not from the forked guide. | [E+L] |
+| `@@||googlevideo.com^$domain=youtube.com` | **Cancels uBlock's own YouTube video-ad filters**: with uBlock's Ads list loaded, `||googlevideo.com/initplayback?source=youtube&*c=TVHTML5&*oad=$xhr,domain=youtube.com` and `*_ad_$media,domain=youtube.com,3p` block their test requests; adding this exception allows both. With all enabled lists loaded it also cancels BadBlock's `||googlevideo.com/generate_204`. Normal video requests (`videoplayback`) are allowed with or without it. Not from the forked guide. | [E+L] |
 | `@@||www.gstatic.com^$script,domain=google.com` | Allows www.gstatic.com scripts on Google pages. Effective. | [E] |
 | `||ssl.gstatic.com/inputtools/` | Blocks Google input tools even though `google.com ssl.gstatic.com * noop` exists. Effective. | [E] |
 | `www.reddit.com###redesign-beta-optin-btn`, `old.reddit.com###...` | Cosmetic filters; not testable in the network engine. UPSTREAM has removed them. | [S] |
@@ -153,7 +153,7 @@ The file as exported is plain uBlock syntax. The Markdown-link fragments seen in
 
 Six differ from the defaults; see [`../research/02-advanced-settings.md`](../research/02-advanced-settings.md) for the count of uBlock's own filters that `trustedListPrefixes: -` rejects. Two examples [S]:
 
-- YouTube: uBlock's Ads list removes ad data from YouTube's responses with the trust-requiring `trusted-replace-xhr-response` scriptlet (uAssets `filters/filters.txt`, lines 18-21).
+- YouTube: on Firefox, uBlock's Ads list removes ad data from YouTube's responses with `replace=` filters (uAssets `filters/filters.txt`, lines 25-30, the `!#else` branch of `!#if !cap_html_filtering`; the `trusted-replace-xhr-response` lines above them are for other browsers). `replace=` requires trust (SRC `src/js/static-filtering-parser.js`).
 - ClickFix (pages that trick you into pasting a malicious command into a terminal): uBlock's `filters-general.txt` defends against it with the `prevent-clipboard-write` scriptlet, generically and specifically for `sites.google.com`. That scriptlet is marked `requiresTrust: true` (SRC `src/js/resources/prevent-clipboard-write.js`), so `-` rejects it.
 
 ## 5. Filter lists
@@ -178,6 +178,6 @@ On Firefox, `chrome-extension-scheme` matches nothing. `moz-extension-scheme` ma
 | 4 | Google sign-in on claude.ai and Notion | The embedded Google button cannot load on either site; the exceptions have no useful effect. | [E] section 3.3 |
 | 5 | Fonts on Gmail | Blocked by `no-remote-fonts`; the exceptions are not reached. | [E] section 3.5 |
 | 6 | Netflix | Cannot run: JavaScript is off on www.netflix.com. | [E] section 1 |
-| 7 | YouTube ads and `trustedListPrefixes` | `-` rejects uBlock's trust-requiring YouTube filters (`trusted-replace-xhr-response`), and the `googlevideo.com` exception cancels two of uBlock's YouTube network ad filters. Whether ads actually show also depends on YouTube's own changes; not observed. | [E+L] [S] sections 3.7 and 4 |
+| 7 | YouTube ads and `trustedListPrefixes` | `-` rejects uBlock's trust-requiring YouTube filters (`replace=`), and the `googlevideo.com` exception cancels two of uBlock's YouTube network ad filters. Whether ads actually show also depends on YouTube's own changes; not observed. | [E+L] [S] sections 3.7 and 4 |
 
 What remains are questions only the owner can answer (which sites and sign-in methods are used); they are asked in [`../decisions.md`](../decisions.md).

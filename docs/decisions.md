@@ -4,7 +4,7 @@ Status: every item is **OPEN** until the owner of this config chooses. Nothing i
 
 Already decided (2026-12-07): Firefox desktop; hard mode; this public repo holds generic content only (private hostnames stay out).
 
-Evidence links: "A §n" is [`audit/current-config-audit.md`](audit/current-config-audit.md), "R1" to "R6" are the files in [`research/`](research/). [E] engine test, [E+L] engine test with uBlock's own lists loaded, [S] source code or documentation.
+Evidence links: "A §n" is [`audit/current-config-audit.md`](audit/current-config-audit.md), "R1" to "R7" are the files in [`research/`](research/). [E] engine test, [E+L] engine test with uBlock's own lists loaded, [S] source code or documentation.
 
 ## How this file was reviewed (2026-12-07)
 
@@ -16,24 +16,29 @@ The first recommendations were challenged in a red-team pass. For each item: a *
 |---|---|---|---|
 | D1 | uBlock's own exemptions | Restore the stock exemptions, remove the 14 global `noop` lines | no |
 | D2 | `trustedListPrefixes` | Back to the default `ublock-` | no |
-| D3 | CAPTCHAs | Per-site rules only; remove the global `www.gstatic.com` rule and the CAPTCHA filters | no |
-| D4 | Lines with no effect | Delete them, unless you want what they were meant to allow | Q1 |
-| D5 | Netflix | Delete the 3 rules, or make Netflix actually work | Q2 |
+| D3 | CAPTCHAs | Per-site rules only; replace the global `www.gstatic.com` rule by a Google-only one; remove the CAPTCHA filters | no |
+| D4 | Lines with no effect | Delete them; working Google sign-in rules for claude.ai and Notion instead (R7 §1) | answered |
+| D5 | Netflix | JavaScript on for `www.netflix.com`, five content domains instead of "all third parties" (R7 §2) | answered |
 | D6 | IDN (`xn--`) filters | Replace with two hostname-only filters | no |
-| D7 | Datadog filters | Add the missing intake hosts | no |
-| D8 | Social and sign-in filters | Adopt upstream's corrected forms; `$important` everywhere | no |
+| D7 | Datadog filters | Add the nine hosts from Datadog's SDK source | no |
+| D8 | Social and sign-in filters | Social: upstream's corrected forms, `$important` everywhere. Sign-in block filters: remove (hard mode already blocks them) | no |
 | D9 | Five advanced settings | Back to default | no |
-| D10 | Filter lists | Keep the big lists; remove "BadBlock – Unsafe" and "Block third party fonts" | no |
+| D10 | Filter lists | Keep the big lists; remove "BadBlock – Unsafe" and "Block third party fonts" (plus 4 replacement filters) | no |
 | D11 | Private rules | Git-ignored `personal/` overlay plus a commit guard | no |
-| N1 | JavaScript switch scope | Enable JavaScript per hostname you use, not per whole domain | Q3 |
+| N1 | JavaScript switch scope | Google: JavaScript on for 13 named hostnames, not all of `google.com` (R7 §3) | answered |
 | N2 | `@@||googlevideo.com^$domain=youtube.com` | Delete | no |
 | N3 | Firefox settings outside uBlock | Pointers only, in the README | no |
+| N4 | How a new machine is set up | "Restore from file", not enterprise policy | no |
 
-Questions for you (yes/no or a short list):
+Answers from the owner (2026-12-07):
 
-- **Q1.** Do you use "Continue with Google" or "Continue with Apple" (the button embedded in the page) on claude.ai or Notion?
-- **Q2.** Do you watch Netflix in this Firefox?
-- **Q3.** Which Google services do you use in this Firefox (for example Gmail, Search, Drive/Docs, Maps, Google sign-in on other sites)?
+- **Q1.** Sign-in button on claude.ai or Notion: **yes, Google** (not Apple).
+- **Q2.** Netflix in this Firefox: **yes**.
+- **Q3.** Google services used: **all of them**.
+
+The rule sets that follow from these answers are in [`research/07-per-site-rules.md`](research/07-per-site-rules.md) (R7).
+
+**Second review (2026-12-07).** An independent fact-check of this file found five problems, corrected below and marked "Corrected": D3 (would have broken Google pages), D4 (one rule was not enough for Google sign-in), D2 (wrong filter cited), D10 (the fonts list is not fully redundant), N2 (one more cancelled filter). It confirmed D1, D2's conclusion, D6, the list findings and N1.
 
 ---
 
@@ -53,7 +58,7 @@ Side effect to expect: in hard mode, Firefox's uBlock re-checks requests under t
 
 ## D2. `trustedListPrefixes`
 
-**Evidence.** Current `-` (trust no list); default `ublock-` (trust uBlock's own lists). With `-`, uBlock rejects its own filters that require trust (R2, A §4), among them the YouTube ad defence (`trusted-replace-xhr-response`) and the ClickFix defence (`prevent-clipboard-write`, `requiresTrust: true` in SRC), plus 218 `urlskip=` filters in the Privacy list. The forked guide has since dropped `-`.
+**Evidence.** Current `-` (trust no list); default `ublock-` (trust uBlock's own lists). With `-`, uBlock rejects its own filters that require trust (R2, A §4), among them the YouTube ad defence (on Firefox: the `replace=` filters in uAssets `filters/filters.txt`; corrected) and the ClickFix defence (`prevent-clipboard-write`, `requiresTrust: true` in SRC), plus 218 `urlskip=` filters in the Privacy list. The forked guide has since dropped `-`.
 
 **Earlier recommendation.** `ublock-`.
 
@@ -73,7 +78,9 @@ Side effect to expect: in hard mode, Firefox's uBlock re-checks requests under t
 
 **Challenge.** The narrowing filters only act where you already added a per-site rule, so they protect little; they already broke the loader URL Cloudflare documents as required (A §3.4) and need a site-specific exception to work, i.e. two edits instead of one whenever a vendor changes a path.
 
-**Verdict.** Per-site rules only. Remove `* www.gstatic.com * noop` and the CAPTCHA filters (`||challenges.cloudflare.com^$third-party`, `||www.google.com^$third-party,subdocument`, `||www.gstatic.com^$third-party,script` and their four exceptions). The site P rule keeps working without them; to be confirmed with the engine when the config is built.
+**Verdict.** Per-site rules only. Remove `* www.gstatic.com * noop` and the CAPTCHA filters (`||challenges.cloudflare.com^$third-party`, `||www.google.com^$third-party,subdocument`, `||www.gstatic.com^$third-party,script` and their four exceptions). Engine: site P's Turnstile (loader, frame, script, XHR) keeps working without them. [E]
+
+**Corrected.** The global line is also what lets Google's own pages load `www.gstatic.com` today. Removing it alone blocks scripts, styles and images from that host on Gmail, Search, Docs and the account pages. [E] It must be replaced by a Google-only rule: `google.com gstatic.com * noop` (R7 §3), which also makes `@@||www.gstatic.com^$script,domain=google.com` and the two narrower `google.com *.gstatic.com` rules unnecessary.
 
 ## D4. Lines that currently have no effect
 
@@ -81,15 +88,19 @@ Side effect to expect: in hard mode, Firefox's uBlock re-checks requests under t
 
 **Strict position.** Delete them all: a line that does nothing makes the config claim protections or permissions it does not have.
 
-**Challenge.** Deleting is wrong where the intent was to allow something you use. Fix those instead: for the embedded Google button on claude.ai, `claude.ai accounts.google.com * noop` (a rule for a specific host beats the `3p-script` and `3p-frame` blocks).
+**Challenge.** Deleting is wrong where the intent was to allow something you use (Q1: Google sign-in on claude.ai and Notion).
 
-**Verdict.** Delete all, except the sign-in items you answer "yes" to in **Q1**, which get a working per-site rule instead.
+**Corrected.** `claude.ai accounts.google.com * noop` alone is not enough: the request then reaches the static filter `||accounts.google.com^$third-party`, which blocks the button frame, the XHR and the stylesheet; the existing exceptions cover only the script. [E] Either a broad exception per site or no block filter at all is needed (see D8).
+
+**Verdict.** Delete all the ineffective lines, including the Apple ones (not used). For Google sign-in use the rules in R7 §1: per site, `<site> accounts.google.com * noop` and `<site> ssl.gstatic.com * noop`, for claude.ai, notion.so and notion.com. The second host is not from Google's documentation; it is on the post-restore checklist.
 
 ## D5. Netflix
 
 **Evidence.** Three `noop` rules allow every third party on www.netflix.com, but JavaScript is off there, so Netflix cannot run (A §1). [E]
 
-**Verdict.** If **Q2** is no: delete the three rules. If yes: add `no-scripting: www.netflix.com false` and keep them; Firefox must also have DRM content enabled.
+**Strict position.** Netflix is used (Q2), but "every third party allowed" is wider than needed.
+
+**Verdict.** `no-scripting: www.netflix.com false`, and replace the three rules by one `noop` per Netflix content domain: `nflxext.com`, `nflxvideo.net`, `nflxso.net`, `nflximg.net`, `nflximg.com` (R7 §2). Netflix publishes no such list; these come from a community list, so they are on the post-restore checklist. Firefox must also have "Play DRM-controlled content" enabled.
 
 ## D6. IDN (`xn--`) filters
 
@@ -112,13 +123,29 @@ Engine: these block pages, popups, frames, scripts and images on every `xn--` ho
 
 **Evidence.** `||datadoghq.com^` and `||datadoghq.eu^` do not match the browser intake or SDK hosts, which are separate domains (A §3.2). [E]
 
-**Verdict.** Add `||browser-intake-datadoghq.com^$important`, `||browser-intake-datadoghq.eu^$important` and `||datadoghq-browser-agent.com^$important`. The host names are to be confirmed against Datadog's documentation when the config is built. In hard mode these hosts are already blocked except on sites with a third-party `noop` (Notion today).
+**Verdict.** Add the hosts built by Datadog's own SDK (DATADOG-SDK: intake host `browser-intake-<site>`, CDN `www.datadoghq-browser-agent.com`), as explicit lines that cannot over-match:
+
+```
+||datadoghq-browser-agent.com^$important
+||browser-intake-datadoghq.com^$important
+||browser-intake-us3-datadoghq.com^$important
+||browser-intake-us5-datadoghq.com^$important
+||browser-intake-ap1-datadoghq.com^$important
+||browser-intake-ap2-datadoghq.com^$important
+||browser-intake-datadoghq.eu^$important
+||browser-intake-ddog-gov.com^$important
+||browser-intake-us2-ddog-gov.com^$important
+```
+
+Limit: a site can relay Datadog data through its own domain (the SDK's `proxy` option); no hostname filter catches that. In hard mode these hosts are already blocked except on sites with a third-party `noop` (Notion today).
 
 ## D8. Social and sign-in filters
 
 **Evidence.** Upstream rewrote these filters after the fork (A §3.2, §3.3); `||twitter.com^` and `||x.com^` lack the `$important` the other social filters have.
 
-**Verdict.** Adopt upstream's current forms, add `$important` to the Twitter/X lines for consistency, and keep only the sign-in exceptions that Q1 makes necessary. Exact lines to be engine-tested when the config is built.
+**Verdict.** Social filters: adopt upstream's current forms and add `$important` to the Twitter/X lines for consistency.
+
+Sign-in block filters (`||accounts.google.com^$third-party`, `||appleid.apple.com^$third-party`, `||appleid.cdn-apple.com^$third-party` and their exceptions): **remove**. In hard mode a third-party request to those hosts is already blocked on every site by the dynamic rules; the static filters only act on sites where you added a `noop` for that very host, which is where you want sign-in to work (D4). One consequence to accept: on Notion, which has `3p noop`, Apple's sign-in XHR and stylesheet are no longer blocked by your own filter (its script and frame still are). Exact lines to be engine-tested when the config is built.
 
 ## D9. Five advanced settings
 
@@ -138,13 +165,17 @@ Engine: these block pages, popups, frames, scripts and images on every `xn--` ho
 
 **Evidence** (R3): there is no DNS-level blocking (R6), so by the forked guide's own rule HaGeZi Most Abused TLDs and oisd big stay. Measured overlap: oisd big, HaGeZi ULTIMATE mini and HaGeZi TIF mini each block 35–55% of hostnames that none of the others block; BadBlock – Unsafe is entirely contained in BadBlock (656 of 656). Every imported list can add exceptions and cancel your own `$important` filters with `$badfilter`, so each list is a party you trust. [E]
 
-New evidence: "Block third party fonts" (yokoffing) contains generic exceptions such as `@@/icon`, `@@/icons` and `@@/font-awesome`. Engine: with this list loaded, a tracker blocked by another list is **allowed** as soon as its URL contains `/icon`. Its purpose, blocking third-party fonts, is already covered by `no-remote-fonts: * true`, which blocks every remote font. [E]
+New evidence: "Block third party fonts" (yokoffing) contains generic exceptions such as `@@/icon`, `@@/icons` and `@@/font-awesome`. Engine: with this list loaded, a tracker blocked by another list is **allowed** as soon as its URL contains `/icon`. [E]
+
+**Corrected.** The list is not fully covered by `no-remote-fonts: * true`: the switch blocks font files only, while the list also blocks font-service stylesheets and XHR. That matters only on sites where third parties are relaxed (Notion today); on hard-mode sites there is no difference. [E]
+
+HaGeZi's own FAQ supports the combination in use (HAGEZI): "Whenever you can, pair your main list with the Threat Intelligence Feeds (TIF) list", and "combine TIF with the Dynamic DNS list…, the Most Abused TLDs list". It gives no advice about oisd, which it uses as one of its sources. BadBlock's address is fine (the subscribed copy is identical to the author's repository), but the list has had no update since 4 October 2026.
 
 **Strict position.** Fewer lists, fewer parties: drop anything redundant or that weakens other lists.
 
 **Challenge.** Dropping one of the three big lists would lose a third or more of its entries; they are not redundant with each other.
 
-**Verdict.** Remove "BadBlock – Unsafe" and "Block third party fonts". Keep the rest. When the config is built, check whether BadBlock's author now serves a newer file from the address Phoenix uses.
+**Verdict.** Remove "BadBlock – Unsafe" and "Block third party fonts". Keep the rest. To keep what the fonts list did on relaxed sites, add to "My filters": `||fonts.googleapis.com^$3p`, `||fonts.gstatic.com^$3p`, `||typekit.net^$3p`, `||fonts.net^$3p` (to be engine-tested against the Google rules of R7 when the config is built).
 
 ## D11. Where private rules live
 
@@ -160,14 +191,26 @@ New evidence: "Block third party fonts" (yokoffing) contains generic exceptions 
 
 **Challenge.** Google pages load scripts across several Google hostnames; but `no-scripting` is judged by the tab's hostname, for script requests and for frames inside the page alike (SRC `src/js/pagestore.js` `filterScripting`, `src/js/traffic.js` `injectCSP`), so enabling it for `mail.google.com` covers everything Gmail itself loads. Missing a hostname shows up as a page without JavaScript, which is easy to notice and fix.
 
-**Verdict.** As the strict position, with the list from **Q3**. `youtube.com`, `github.com`, `notion.so`, `notion.com`, `jetbrains.com` and `claude.ai` subdomains all belong to their operator; narrowing them buys little and is optional.
+**Verdict.** As the strict position. For Google (Q3: all services), R7 §3 option A: JavaScript on for 13 named hostnames (Search and Maps, account and sign-in pages, Gmail, Drive, Docs, Calendar, Meet, Photos, Contacts, three sign-in helper hosts) and four Google-only `noop` rules; `sites.google.com`, `script.google.com`, `groups.google.com` and Google's user-content hosts stay off. A missing hostname shows as an obviously dead page; expect to add two or three in the first week. The fallback, if that is a nuisance, is option B (all of `google.com` on, with `sites.`, `script.` and `usercontent.google.com` switched off explicitly; a more specific switch overrides its parent [E]), which is weaker because it is a deny list. For YouTube, replace `youtube.com google.com * noop` by `youtube.com accounts.google.com * noop` and `youtube.com www.google.com * noop` (R7 §3; on the checklist). `youtube.com`, `github.com`, `notion.so`, `notion.com`, `jetbrains.com` and `claude.ai` subdomains all belong to their operator; narrowing them buys little.
 
 ## N2. `@@||googlevideo.com^$domain=youtube.com` (new)
 
 **Evidence.** With uBlock's Ads list loaded, this exception cancels two of uBlock's YouTube video-ad network filters; normal video requests are not blocked by the lists with or without it (A §3.7). It is not from the forked guide. [E+L]
 
-**Verdict.** Delete.
+**Corrected.** With all the enabled lists loaded, the exception also cancels BadBlock's `||googlevideo.com/generate_204` (a connectivity ping). Video requests (`videoplayback`) are allowed with or without the exception. [E+L]
+
+**Verdict.** Delete. Expect the `generate_204` ping to show as blocked in the logger afterwards.
 
 ## N3. Firefox settings that complement this config (new)
 
 Outside uBlock, so outside this repo's config, listed in the README as pointers only (ARKENFOX-USERJS): HTTPS-Only mode (1244), Enhanced Tracking Protection strict (2701), Punycode display (2619), WebRTC behind a proxy or VPN (2002, 2003). uBlock's own "Prevent WebRTC from leaking local IP addresses" has no effect on Firefox desktop (R6 §3.1).
+
+## N4. How a new machine is set up (new)
+
+**Evidence** (R5 §5, §6). Firefox enterprise policy can install uBlock and configure it (`policies.json` in `/etc/firefox/policies/`, writable on Silverblue). Filter lists, "My filters", trusted sites, settings and advanced settings have supported policy keys. Dynamic rules and switches, i.e. hard mode and the JavaScript switches, can only be set through the `adminSettings` key, which the uBlock wiki lists under "Deprecated approach -- avoid if you can". And policy is not a one-time import: uBlock re-applies it at every start, so a rule saved from the popup would be replaced at the next restart.
+
+**Strict position.** Policy, so the config cannot drift.
+
+**Challenge.** Hard mode needs frequent small rule additions from the popup; with policy each one would also have to be written into a root-owned file or be lost on restart. The only key that carries the rules is deprecated.
+
+**Verdict.** "Restore from file" with the backup this repo generates. Policy stays documented in R5 as an option, not used.

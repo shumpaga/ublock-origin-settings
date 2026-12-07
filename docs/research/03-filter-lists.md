@@ -83,7 +83,20 @@ PG on the general risk: uBlock Origin Lite "does not require broad 'read/modify 
 
 uBlock ships a guard against a list author switching uBlock off: WIKI `Static-filter-syntax` on why lists cannot disable uBlock for a site, "to be sure that users explicitly disable uBO themselves ..., not having some external filter list decide for them."
 
+## D. Licences and maintainers' own guidance
+
+| List | Licence | Where stated |
+|---|---|---|
+| HaGeZi (DynDNS, TIF mini, ULTIMATE mini, Most Abused TLDs) | GPL-3.0 | list header `! License:`; HAGEZI README |
+| oisd big | GPL-3.0 | list header; `LICENSE` in `sjhgvr/oisd` (commit `d56d75e`) |
+| DandelionSprout (Anti-Malware, Legitimate URL Shortener) | "Dandelicence" v1.4 (the author's own permissive licence) | repo `LICENSE.md` (commit `fee7526`) |
+| FMHY Unsafe sites | GPL-3.0 | list header (repo commit `689fbc8`) |
+| BadBlock | GPL-3.0-or-later | README "Licensing" |
+
+HAGEZI `FAQ.md`: "**Whenever you can, pair your main list with the Threat Intelligence Feeds (TIF) list.**… Normal, Pro, Pro++, and Ultimate already carry some as part of their normal build, but never the full feed, so adding TIF still closes gaps."; "**Pick exactly one Multi tier.**"; "combine TIF with the Dynamic DNS list…, the Most Abused TLDs list". Mini variants keep "only its domains that appear on the Top 1M/10M lists". No recommendation about oisd; oisd big appears in HaGeZi's `sources.md` as one of its sources.
+
+BadBlock (BADBLOCK): the files at `badblock.celenity.dev` are byte-identical to the author's repository (`pages` branch, commit `ab58b46`, version `04October2026v1`); the repository itself has had no commit since 4 October 2026. "BadBlock+" is BadBlock plus an annoyances section.
+
 ## Not done yet
 
-- Licence of each list (HaGeZi and FMHY declare a licence URL in the header; the others were not checked).
 - Known-breakage history per list.

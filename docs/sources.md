@@ -35,6 +35,23 @@ Permalink form for SRC: `https://github.com/gorhill/uBlock/blob/97914bd8228b5009
 | PG-SRC | Privacy Guides website source: `docs/basics/vpn-overview.md`, `docs/advanced/dns-overview.md`, `docs/dns.md`, `docs/vpn.md` | https://github.com/privacyguides/privacyguides.org (commit `9f16d45a054dbe72183633e78ab29b2855f4d1a2`, 2026-11-25) |
 | MDN-PROXY | MDN, WebExtensions `proxy` API | https://github.com/mdn/content/blob/1529219f77173c07df568b8aa55caab4ae1f3cce/files/en-us/mozilla/add-ons/webextensions/api/proxy/index.md (commit `1529219`, 2026-12-05) |
 
+## Firefox, Fedora, Flatpak, and other code read
+
+| ID | What | URL / version |
+|---|---|---|
+| FF-SRC | Firefox source: `netwerk/dns/nsIDNService.h`, `netwerk/dns/nsIDNService.cpp`, `modules/libpref/init/StaticPrefList.yaml`, `toolkit/xre/nsXREDirProvider.cpp`, `xpcom/io/SpecialSystemDirectory.cpp`, `toolkit/components/enterprisepolicies/EnterprisePoliciesParent.sys.mjs`, `browser/installer/linux/app/flatpak/metadata.in`, `python/mozbuild/mozbuild/repackaging/flatpak.py` | https://github.com/mozilla-firefox/firefox (commit `bc2fd94327402b85e44e1b47866d88fd420b0b05`, 2026-12-06, 164.0a1) |
+| POLICY-TEMPLATES | Mozilla Firefox policy templates, `docs/index.md` | https://github.com/mozilla/policy-templates (commit `f8fa8d8d6c74edbde1b7a64662c0965c134601dc`, 2026-11-25) |
+| MDN-MANAGED | MDN, WebExtensions `storage.managed` | https://github.com/mdn/content/blob/1529219f77173c07df568b8aa55caab4ae1f3cce/files/en-us/mozilla/add-ons/webextensions/api/storage/managed/index.md |
+| MDN-NATIVE | MDN, WebExtensions native manifests | https://github.com/mdn/content/blob/1529219f77173c07df568b8aa55caab4ae1f3cce/files/en-us/mozilla/add-ons/webextensions/native_manifests/index.md |
+| SILVERBLUE-DOCS | Fedora Silverblue documentation source: `modules/ROOT/pages/faq.adoc`, `technical-information.adoc` | https://github.com/fedora-silverblue/silverblue-docs (commit `45d3028df12db4bd4d19af7e3bd48deec3229a3e`, 2026-01-09) |
+| FLATPAK-DOCS | Flatpak documentation source: `docs/extension.rst`, `docs/sandbox-permissions.rst`, `docs/conventions.rst` | https://github.com/flatpak/flatpak-docs (commit `5a6b0c1df0921e503b75b2f6e4bdf335404c0989`, 2026-12-01) |
+| DATADOG-SDK | Datadog browser SDK: `packages/js-core/src/transport/intakeSites.ts`, `endpointBuilder.ts`, `README.md` | https://github.com/DataDog/browser-sdk (commit `30cd7b7ddf529cd2b76ce8b639dc6926124b7b42`) |
+| HAGEZI | HaGeZi DNS blocklists, `README.md`, `FAQ.md`, `sources.md` | https://github.com/hagezi/dns-blocklists (commit `f9bf8980be6fe075526733b9192e8a0bcd3b3800`) |
+| BADBLOCK | BadBlock repository, `pages` branch and README | https://codeberg.org/celenity/BadBlock (commit `ab58b46ad48893c916f34f56d7b4f9ac254a0dbb`, 2026-10-04) |
+| V2FLY | Community domain list, `data/netflix`, `data/google` (used only as a starting list of hostnames) | https://github.com/v2fly/domain-list-community (commit `3b638b5`, 2026-12-05) |
+
+PG-SRC also covers `docs/desktop-browsers.md` and `docs/browser-extensions.md` (same commit).
+
 ### Read only through search-engine summaries ([search])
 
 These pages could not be opened from the research environment. Facts taken from them are marked [search] where used.
@@ -46,6 +63,11 @@ These pages could not be opened from the research environment. Facts taken from 
 | CDT, complaint to the FTC on Hotspot Shield VPN (7 August 2017) | https://cdt.org/insights/cdts-complaint-to-the-ftc-on-hotspot-shield-vpn/ |
 | Mozilla support, DNS over HTTPS protection levels | https://support.mozilla.org/kb/dns-over-https |
 | Fedora docs, Silverblue getting started (package layering) | https://docs.fedoraproject.org/en-US/fedora-silverblue/getting-started/ |
+| CISA, Capacity Enhancement Guide: Securing Web Browsers and Defending Against Malvertising | https://www.cisa.gov/sites/default/files/2023-09/CISA%20CEG%20Securing%20Web%20Browsers%20And%20Defending%20Against%20Malvertising.pdf |
+| NSA, Blocking Unnecessary Advertising Web Content | https://media.defense.gov/2019/Jul/16/2002158057/-1/-1/0/CSI-BLOCKING-UNNECESSARY-ADVERTISING-WEB-CONTENT.PDF |
+| FBI IC3 public service announcements (December 2022, April 2025) | https://www.ic3.gov/PSA/2022/PSA221221 , https://www.ic3.gov/PSA/2025/PSA250424 |
+| Fedora ostree SIG, moving the default Firefox to a Flatpak | https://gitlab.com/fedora/ostree/sig/-/issues/3 |
+| Google Workspace, firewall and proxy settings (hostnames Google services use) | https://support.google.com/a/answer/16244319 |
 
 ## The project this repo was forked from
 
@@ -56,4 +78,4 @@ These pages could not be opened from the research environment. Facts taken from 
 
 ## Not read yet
 
-Mozilla support and policy documentation, Fedora documentation, EFF, and ANSSI were planned in `05-threat-model.md` but have not been read. Nothing in this repo relies on them yet.
+EFF: nothing relevant found. ANSSI: no guidance for browser users found. `support.mozilla.org`, `docs.fedoraproject.org` and `cyber.gouv.fr` could not be opened; Mozilla and Fedora facts come from their source repositories above.
