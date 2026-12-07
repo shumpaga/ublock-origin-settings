@@ -20,7 +20,7 @@ The first recommendations were challenged in a red-team pass. For each item: a *
 | D4 | Lines with no effect | Delete them; working Google sign-in rules for claude.ai and Notion instead (R7 §1) | answered |
 | D5 | Netflix | JavaScript on for `www.netflix.com`, five content domains instead of "all third parties" (R7 §2) | answered |
 | D6 | IDN (`xn--`) filters | Replace with two hostname-only filters | no |
-| D7 | Datadog filters | Explicit host set plus two relay patterns (R8), `$third-party` on Datadog's own domains | optional: do you use Datadog's own site? |
+| D7 | Datadog filters | Explicit host set plus two relay patterns (R8); Datadog's own site blocked too (owner's choice) | optional: do you use Datadog's own site? |
 | D8 | Social and sign-in filters | Social: upstream's corrected forms, `$important` everywhere. Sign-in block filters: remove (hard mode already blocks them) | no |
 | D9 | Five advanced settings | Back to default | no |
 | D10 | Filter lists | Keep the big lists; remove "BadBlock – Unsafe" and "Block third party fonts" (plus 4 replacement filters) | no |
@@ -219,10 +219,10 @@ Outside uBlock, so outside this repo's config, listed in the README as pointers 
 
 ## What was built (2026-12-07)
 
-The two optional choices were left at the recommended default, as no other choice was made:
+The two optional choices, as chosen by the owner (2026-12-07):
 
-- **D7:** `$third-party` is on the three Datadog domains.
-- **D10:** HaGeZi ULTIMATE stays in its mini version.
+- **D7:** Datadog is blocked completely, its own website included: no `$third-party` on the three Datadog domains, plus a `$doc` line for each so that the pages themselves show uBlock's warning page. This replaces the `$third-party` form in the D7 verdict.
+- **D10:** HaGeZi ULTIMATE in its full version (`ultimate.txt`) instead of the mini. HaGeZi rates this list's breakage risk "High" (R8 Part 2); a site broken by it shows the blocked host in the logger with the list's name.
 
 Points settled by engine tests while building the config:
 
@@ -231,10 +231,11 @@ Points settled by engine tests while building the config:
 | D4, Google sign-in | **New finding.** The BadBlock list contains `||accounts.google.com/gsi/`, which blocks the sign-in button's script, frame, XHR and stylesheet on every site, after the `noop` rules hand the request to the lists. "My filters" therefore has `@@||accounts.google.com/gsi/$domain=claude.ai|notion.so|notion.com|accounts.google.com`, and `||accounts.google.com/gsi/log$important` so that the logging endpoint EasyPrivacy blocks stays blocked there. [E+L] |
 | D8, Twitter/X | `||twitter.com^$important,third-party,domain=~x.com` and `||x.com^$important,third-party,domain=~twitter.com`: each blocks on other sites and does not apply between the two domains. [E] |
 | D10, font filters | The two Google Fonts lines carry `domain=~google.com|~youtube.com`, because `fonts.gstatic.com` also serves icon images on those sites. Icon images load on Gmail and YouTube; the Google Fonts stylesheet is blocked on Notion. [E] |
-| D7, Datadog's own site | Opens with "My filters" alone, but the BadBlock list's `||datadoghq.com^` blocks its requests anyway. Left as is; a per-site exception would be needed to use that site. [E+L] |
+| D7, Datadog's own site | Blocked as a page and for every request, by "My filters" alone. [E] |
+| Google Search suggestions | Not a rule of this config: the BadBlock list has `||www.google.com/complete$important`, which blocks the suggestions shown while typing. Search itself works. Because of `$important`, only `||www.google.com/complete$important,badfilter` in "My filters" would cancel it. Left blocked. [E+L] |
 | D3, site P's Turnstile | Loader, frame and XHR allowed by the one per-site rule, with no static exception. [E], private test cases |
 | D1, D5, D6, N1, N2 | As decided; expectations in `scripts/check-cases.json`. [E] |
 
-With the enabled lists loaded as well (local copies; AdGuard's two lists were not available), `scripts/check-with-lists.mjs` reports two differences from the expectations, both caused by BadBlock and both listed above: Datadog's own site, and the Google sign-in paths on sites without the exception.
+With the enabled lists loaded as well (local copies; AdGuard's two lists were not available), `scripts/check-with-lists.mjs` reports one difference from the expectations, caused by BadBlock and listed above: the Google sign-in paths on sites without the exception.
 
 Not verifiable without a browser: which hosts the live sites request. See [`audit/post-restore-check.md`](audit/post-restore-check.md).

@@ -17,10 +17,14 @@
 ||x.com^$important,third-party,domain=~twitter.com
 ||gravatar.com^$important,third-party
 
-! --- Datadog browser monitoring (D7, docs/research/08) ---
-||datadoghq.com^$important,third-party
-||datadoghq.eu^$important,third-party
-||ddog-gov.com^$important,third-party
+! --- Datadog, blocked completely, its own website included (D7, docs/research/08) ---
+||datadoghq.com^$important
+||datadoghq.eu^$important
+||ddog-gov.com^$important
+! The same three as pages (shows uBlock's warning page)
+||datadoghq.com^$important,doc
+||datadoghq.eu^$important,doc
+||ddog-gov.com^$important,doc
 ||datadoghq-browser-agent.com^$important
 ||browser-intake-datadoghq.com^$important
 ||browser-intake-us3-datadoghq.com^$important

@@ -36,7 +36,8 @@ Known and expected in the logger:
 
 - `googlevideo.com/generate_204` is blocked on YouTube by the BadBlock list (a connectivity ping; decision N2).
 - `accounts.google.com/gsi/log` is blocked (sign-in logging).
-- Datadog's own website (`app.datadoghq.com`) is blocked by the BadBlock list, whatever "My filters" says (decision D7).
+- Datadog's own website is blocked on purpose (decision D7).
+- `www.google.com/complete` is blocked by the BadBlock list: no suggestions while typing in Google Search. Search itself works.
 
 ## 2. The machine (Fedora Silverblue)
 
