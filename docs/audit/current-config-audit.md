@@ -1,5 +1,7 @@
 # Audit of the current config (backup of 2026-12-07, uBlock Origin 1.77.4)
 
+> **Correction in progress (2026-12-07).** The engine test used for this file ignored the `no-scripting` switch. On every site where JavaScript is off, all script requests (first- and third-party) are blocked by that switch before any dynamic rule is read, so statements here about scripts on such sites are wrong. Corrected results: [`engine-output-2026-12-07.txt`](engine-output-2026-12-07.txt). This file will be rewritten once the verification now running is complete.
+
 This file only **observes**. It changes nothing and recommends nothing; choices are in [`../decisions.md`](../decisions.md).
 
 How each observation was obtained:

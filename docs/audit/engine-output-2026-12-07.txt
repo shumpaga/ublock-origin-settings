@@ -1,9 +1,9 @@
 
-## CAPTCHAs on an ordinary site
+## CAPTCHAs on a site where JavaScript is OFF (any site you did not enable)
 - Turnstile loader script (URL from Cloudflare docs)
     script  https://challenges.cloudflare.com/turnstile/v0/api.js
     on page https://shop.example/
-    => BLOCKED  (dynamic: block [* * 3p-script block])
+    => BLOCKED by switch  [no-scripting: * true]  (JavaScript is off on this site)
 - Turnstile widget frame
     sub_frame  https://challenges.cloudflare.com/cdn-cgi/challenge-platform/h/g/turnstile/if/ov2/av0/rcv/x/0x4AAA/auto/fbE/normal/auto/
     on page https://shop.example/
@@ -11,7 +11,7 @@
 - reCAPTCHA loader script
     script  https://www.google.com/recaptcha/api.js
     on page https://shop.example/
-    => BLOCKED  (dynamic: block [* * 3p-script block])
+    => BLOCKED by switch  [no-scripting: * true]  (JavaScript is off on this site)
 - reCAPTCHA frame
     sub_frame  https://www.google.com/recaptcha/api2/anchor?k=x
     on page https://shop.example/
@@ -19,29 +19,55 @@
 - reCAPTCHA gstatic script
     script  https://www.gstatic.com/recaptcha/releases/x/recaptcha__en.js
     on page https://shop.example/
-    => ALLOWED  (dynamic: noop [* www.gstatic.com * noop]; static: allow (exception) [@@||www.gstatic.com/recaptcha/$script,3p])
+    => BLOCKED by switch  [no-scripting: * true]  (JavaScript is off on this site)
 - reCAPTCHA via recaptcha.net (alternative host in Google FAQ)
     script  https://www.recaptcha.net/recaptcha/api.js
     on page https://shop.example/
-    => BLOCKED  (dynamic: block [* * 3p-script block])
+    => BLOCKED by switch  [no-scripting: * true]  (JavaScript is off on this site)
 - hCaptcha loader script (URL from hCaptcha docs)
     script  https://js.hcaptcha.com/1/api.js
     on page https://shop.example/
+    => BLOCKED by switch  [no-scripting: * true]  (JavaScript is off on this site)
+
+## CAPTCHAs on a site where you enabled JavaScript (www.jetbrains.com: no-scripting false, no site-specific rules)
+- Turnstile loader script
+    script  https://challenges.cloudflare.com/turnstile/v0/api.js
+    on page https://www.jetbrains.com/
+    => BLOCKED  (dynamic: block [* * 3p-script block])
+- Turnstile widget frame
+    sub_frame  https://challenges.cloudflare.com/cdn-cgi/challenge-platform/h/g/turnstile/if/ov2/av0/rcv/x/0x4AAA/auto/fbE/normal/auto/
+    on page https://www.jetbrains.com/
+    => BLOCKED  (dynamic: block [* * 3p-frame block])
+- reCAPTCHA loader script
+    script  https://www.google.com/recaptcha/api.js
+    on page https://www.jetbrains.com/
+    => BLOCKED  (dynamic: block [* * 3p-script block])
+- reCAPTCHA frame
+    sub_frame  https://www.google.com/recaptcha/api2/anchor?k=x
+    on page https://www.jetbrains.com/
+    => BLOCKED  (dynamic: block [* * 3p-frame block])
+- reCAPTCHA gstatic script
+    script  https://www.gstatic.com/recaptcha/releases/x/recaptcha__en.js
+    on page https://www.jetbrains.com/
+    => ALLOWED  (dynamic: noop [* www.gstatic.com * noop]; static: allow (exception) [@@||www.gstatic.com/recaptcha/$script,3p])
+- hCaptcha loader script
+    script  https://js.hcaptcha.com/1/api.js
+    on page https://www.jetbrains.com/
     => BLOCKED  (dynamic: block [* * 3p-script block])
 
-## Global noop destinations, seen from an arbitrary site
+## Global noop destinations, seen from a site where JavaScript is OFF (any site you did not enable)
 - script from jsdelivr
     script  https://cdn.jsdelivr.net/npm/anything@1/x.js
     on page https://random.example/
-    => ALLOWED  (dynamic: noop [* jsdelivr.net * noop]; static: no match)
+    => BLOCKED by switch  [no-scripting: * true]  (JavaScript is off on this site)
 - script from raw.githubusercontent.com
     script  https://raw.githubusercontent.com/someone/repo/main/x.js
     on page https://random.example/
-    => ALLOWED  (dynamic: noop [* githubusercontent.com * noop]; static: no match)
+    => BLOCKED by switch  [no-scripting: * true]  (JavaScript is off on this site)
 - script from gitlab.com
     script  https://gitlab.com/someone/repo/-/raw/main/x.js
     on page https://random.example/
-    => ALLOWED  (dynamic: noop [* gitlab.com * noop]; static: no match)
+    => BLOCKED by switch  [no-scripting: * true]  (JavaScript is off on this site)
 - frame from a github.io-style host NOT in the list
     sub_frame  https://someone.github.io/x.html
     on page https://random.example/
@@ -49,11 +75,37 @@
 - script from an unlisted CDN (control)
     script  https://cdn.other-cdn.example/x.js
     on page https://random.example/
-    => BLOCKED  (dynamic: block [* * 3p-script block])
+    => BLOCKED by switch  [no-scripting: * true]  (JavaScript is off on this site)
 - image from an unlisted host (control)
     image  https://img.other.example/x.png
     on page https://random.example/
     => BLOCKED  (dynamic: block [* * 3p block])
+- image (e.g. tracking pixel) from jsdelivr
+    image  https://cdn.jsdelivr.net/gh/someone/repo/pixel.gif
+    on page https://random.example/
+    => ALLOWED  (dynamic: noop [* jsdelivr.net * noop]; static: no match)
+- XHR/fetch from gitlab.com
+    xmlhttprequest  https://gitlab.com/api/v4/x
+    on page https://random.example/
+    => ALLOWED  (dynamic: noop [* gitlab.com * noop]; static: no match)
+
+## Global noop destinations, seen from a site where you enabled JavaScript (www.jetbrains.com)
+- script from jsdelivr
+    script  https://cdn.jsdelivr.net/npm/anything@1/x.js
+    on page https://www.jetbrains.com/
+    => ALLOWED  (dynamic: noop [* jsdelivr.net * noop]; static: no match)
+- script from raw.githubusercontent.com
+    script  https://raw.githubusercontent.com/someone/repo/main/x.js
+    on page https://www.jetbrains.com/
+    => ALLOWED  (dynamic: noop [* githubusercontent.com * noop]; static: no match)
+- script from gitlab.com
+    script  https://gitlab.com/someone/repo/-/raw/main/x.js
+    on page https://www.jetbrains.com/
+    => ALLOWED  (dynamic: noop [* gitlab.com * noop]; static: no match)
+- script from an unlisted CDN (control)
+    script  https://cdn.other-cdn.example/x.js
+    on page https://www.jetbrains.com/
+    => BLOCKED  (dynamic: block [* * 3p-script block])
 
 ## Tabless requests (uBlock's own list downloads appear in this scope)
 - list download from a noop'ed host
@@ -139,7 +191,7 @@
 - Netflix CDN script
     script  https://assets.nflxext.com/x.js
     on page https://www.netflix.com/browse
-    => ALLOWED  (dynamic: noop [www.netflix.com * 3p-script noop]; static: no match)
+    => BLOCKED by switch  [no-scripting: * true]  (JavaScript is off on this site)
 - Netflix video
     xmlhttprequest  https://ipv4-c001.1.nflxvideo.net/x
     on page https://www.netflix.com/watch/1
@@ -195,15 +247,15 @@
 - Datadog main domain
     script  https://www.datadoghq.com/x.js
     on page https://app.example/
-    => BLOCKED  (dynamic: block [* * 3p-script block])
+    => BLOCKED by switch  [no-scripting: * true]  (JavaScript is off on this site)
 - Datadog RUM SDK CDN
     script  https://www.datadoghq-browser-agent.com/us1/v5/datadog-rum.js
     on page https://app.example/
-    => BLOCKED  (dynamic: block [* * 3p-script block])
+    => BLOCKED by switch  [no-scripting: * true]  (JavaScript is off on this site)
 - Google Analytics
     script  https://www.google-analytics.com/analytics.js
     on page https://app.example/
-    => BLOCKED  (dynamic: block [* * 3p-script block])
+    => BLOCKED by switch  [no-scripting: * true]  (JavaScript is off on this site)
 - x.com calling api.twitter.com
     xmlhttprequest  https://api.twitter.com/1.1/x.json
     on page https://x.com/home
@@ -211,11 +263,11 @@
 - x.com loading twimg asset
     script  https://abs.twimg.com/responsive-web/x.js
     on page https://x.com/home
-    => BLOCKED  (dynamic: block [* * 3p-script block])
+    => BLOCKED by switch  [no-scripting: * true]  (JavaScript is off on this site)
 - Facebook pixel
     script  https://connect.facebook.net/en_US/fbevents.js
     on page https://app.example/
-    => BLOCKED  (dynamic: block [* * 3p-script block])
+    => BLOCKED by switch  [no-scripting: * true]  (JavaScript is off on this site)
 
 ## Scripting switch (no-scripting) per site
 - example.com: JavaScript DISABLED

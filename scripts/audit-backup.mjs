@@ -21,14 +21,24 @@ const DYN = ['-', 'block', 'allow', 'noop'];
 const STA = ['no match', 'BLOCK', 'allow (exception)'];
 const host = u => new URL(u).hostname;
 
-// Same order as uBlock's PageStore.filterRequest(): switches, then dynamic
-// rules, then static filters only if dynamic says nothing (0) or noop (3).
+// Same order as uBlock's PageStore.filterRequest() (src/js/pagestore.js):
+//   1. trusted site  2. no-csp-reports (request hostname)  3. no-remote-fonts
+//   (page hostname)  4. no-scripting (page hostname, EVERY script request,
+//   first- or third-party)  5. dynamic rules  6. static filters, only if
+//   dynamic says nothing (0) or noop (3).
+// Not modelled: trusted sites (the backup has none), dynamic URL rules (the
+// backup has none), CNAME uncloaking, redirects, cosmetic/scriptlet filters.
 function evaluate(pageURL, url, type) {
   const src = host(pageURL), des = host(url);
+  if (type === 'csp_report' && sw.evaluateZ('no-csp-reports', des)) {
+    return `BLOCKED by switch  [${sw.toLogData().raw}]`;
+  }
   if (type === 'font' && sw.evaluateZ('no-remote-fonts', src) !== false) {
     return `BLOCKED by switch  [${sw.toLogData().raw}]`;
   }
-  if (type === 'script' && sw.evaluateZ('no-scripting', src) !== false && false) { /* inline only */ }
+  if (type === 'script' && sw.evaluateZ('no-scripting', src) !== false) {
+    return `BLOCKED by switch  [${sw.toLogData().raw}]  (JavaScript is off on this site)`;
+  }
   const d = fw.evaluateCellZY(src, des, type);
   const dyn = d === 0 ? 'dynamic: no rule' : `dynamic: ${DYN[d]} [${fw.toLogData().raw}]`;
   if (d === 1) return `BLOCKED  (${dyn})`;

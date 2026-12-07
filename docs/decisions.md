@@ -1,5 +1,7 @@
 # Decisions
 
+> **Correction in progress (2026-12-07).** The engine test used for this file ignored the `no-scripting` switch. On every site where JavaScript is off, all script requests (first- and third-party) are blocked by that switch before any dynamic rule is read, so statements here about scripts on such sites are wrong. Corrected results: [`engine-output-2026-12-07.txt`](audit/engine-output-2026-12-07.txt). This file will be rewritten once the verification now running is complete.
+
 Status of every decision: **OPEN** until the owner of this config chooses. Nothing in the config is changed before a decision is recorded here. Evidence links point to the audit (`audit/current-config-audit.md`, "A §n") and the research files ("R1" to "R5").
 
 Decisions already taken (2026-12-07): Firefox desktop; hard mode; this public repo holds generic content only (private hostnames stay out).
