@@ -1,0 +1,7 @@
+{
+  "name": "ublock-origin-settings-checks",
+  "private": true,
+  "type": "module",
+  "description": "Runs this repo's filters and rules through uBlock Origin's own engine",
+  "dependencies": { "@gorhill/ubo-core": "0.1.30" }
+}

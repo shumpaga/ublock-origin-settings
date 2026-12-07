@@ -1,0 +1,70 @@
+[
+ {"title":"CAPTCHAs on an ordinary site","requests":[
+  ["Turnstile loader script (URL from Cloudflare docs)","https://shop.example/","https://challenges.cloudflare.com/turnstile/v0/api.js","script"],
+  ["Turnstile widget frame","https://shop.example/","https://challenges.cloudflare.com/cdn-cgi/challenge-platform/h/g/turnstile/if/ov2/av0/rcv/x/0x4AAA/auto/fbE/normal/auto/","sub_frame"],
+  ["reCAPTCHA loader script","https://shop.example/","https://www.google.com/recaptcha/api.js","script"],
+  ["reCAPTCHA frame","https://shop.example/","https://www.google.com/recaptcha/api2/anchor?k=x","sub_frame"],
+  ["reCAPTCHA gstatic script","https://shop.example/","https://www.gstatic.com/recaptcha/releases/x/recaptcha__en.js","script"],
+  ["reCAPTCHA via recaptcha.net (alternative host in Google FAQ)","https://shop.example/","https://www.recaptcha.net/recaptcha/api.js","script"],
+  ["hCaptcha loader script (URL from hCaptcha docs)","https://shop.example/","https://js.hcaptcha.com/1/api.js","script"]
+ ]},
+ {"title":"Global noop destinations, seen from an arbitrary site","requests":[
+  ["script from jsdelivr","https://random.example/","https://cdn.jsdelivr.net/npm/anything@1/x.js","script"],
+  ["script from raw.githubusercontent.com","https://random.example/","https://raw.githubusercontent.com/someone/repo/main/x.js","script"],
+  ["script from gitlab.com","https://random.example/","https://gitlab.com/someone/repo/-/raw/main/x.js","script"],
+  ["frame from a github.io-style host NOT in the list","https://random.example/","https://someone.github.io/x.html","sub_frame"],
+  ["script from an unlisted CDN (control)","https://random.example/","https://cdn.other-cdn.example/x.js","script"],
+  ["image from an unlisted host (control)","https://random.example/","https://img.other.example/x.png","image"]
+ ]},
+ {"title":"Tabless requests (uBlock's own list downloads appear in this scope)","requests":[
+  ["list download from a noop'ed host","https://behind-the-scene/","https://gitlab.com/hagezi/mirror/-/raw/main/dns-blocklists/adblock/dyndns.txt","xmlhttprequest"],
+  ["list download from ublockorigin.github.io","https://behind-the-scene/","https://ublockorigin.github.io/uAssetsCDN/filters/filters.min.txt","xmlhttprequest"],
+  ["list download from a host with NO noop (easylist.to)","https://behind-the-scene/","https://easylist.to/easylist/easylist.txt","xmlhttprequest"],
+  ["list download from filters.adtidy.org","https://behind-the-scene/","https://filters.adtidy.org/extension/ublock/filters/17.txt","xmlhttprequest"],
+  ["list download from badblock.celenity.dev","https://behind-the-scene/","https://badblock.celenity.dev/abp/unsafe.txt","xmlhttprequest"],
+  ["list download from big.oisd.nl","https://behind-the-scene/","https://big.oisd.nl/","xmlhttprequest"]
+ ]},
+ {"title":"Fonts","requests":[
+  ["Google font on mail.google.com","https://mail.google.com/mail/","https://fonts.gstatic.com/s/roboto/v1/x.woff2","font"],
+  ["claude.ai font via assets-proxy","https://claude.ai/new","https://assets-proxy.anthropic.com/claude-ai/v2/assets/x.woff2","font"],
+  ["YouTube icon font path","https://www.youtube.com/","https://fonts.gstatic.com/s/i/youtube_fill/x.svg","image"]
+ ]},
+ {"title":"Notion","requests":[
+  ["3p script on notion.so","https://www.notion.so/","https://cdn.thirdparty.example/x.js","script"],
+  ["3p frame on notion.so","https://www.notion.so/","https://embed.thirdparty.example/x","sub_frame"],
+  ["3p image on notion.so","https://www.notion.so/","https://img.thirdparty.example/x.png","image"],
+  ["Google sign-in script on notion.so","https://www.notion.so/login","https://accounts.google.com/gsi/client","script"]
+ ]},
+ {"title":"claude.ai","requests":[
+  ["Google sign-in script","https://claude.ai/login","https://accounts.google.com/gsi/client","script"],
+  ["Google sign-in frame (gsi)","https://claude.ai/login","https://accounts.google.com/gsi/button?x=1","sub_frame"],
+  ["s-cdn.anthropic.com/s.js","https://claude.ai/new","https://s-cdn.anthropic.com/s.js","script"],
+  ["assets-proxy image","https://claude.ai/new","https://assets-proxy.anthropic.com/x.png","image"],
+  ["anthropic API host","https://claude.ai/new","https://api.anthropic.com/x","xmlhttprequest"]
+ ]},
+ {"title":"Netflix, YouTube, GitHub, Google","requests":[
+  ["Netflix CDN script","https://www.netflix.com/browse","https://assets.nflxext.com/x.js","script"],
+  ["Netflix video","https://www.netflix.com/watch/1","https://ipv4-c001.1.nflxvideo.net/x","xmlhttprequest"],
+  ["YouTube video stream","https://www.youtube.com/watch?v=x","https://rr1---sn-x.googlevideo.com/videoplayback?x","xmlhttprequest"],
+  ["YouTube script from ytimg","https://www.youtube.com/","https://i.ytimg.com/x.js","script"],
+  ["YouTube account frame","https://www.youtube.com/","https://accounts.google.com/RotateCookiesPage","sub_frame"],
+  ["GitHub asset script","https://github.com/","https://github.githubassets.com/assets/x.js","script"],
+  ["GitHub avatar","https://github.com/","https://avatars.githubusercontent.com/u/1","image"],
+  ["Google page script from www.gstatic.com","https://www.google.com/search?q=x","https://www.gstatic.com/og/x.js","script"],
+  ["Google inputtools","https://www.google.com/","https://ssl.gstatic.com/inputtools/js/x.js","script"]
+ ]},
+ {"title":"IDN filter (xn--)","requests":[
+  ["Open a legitimate accented domain","https://xn--caf-dma.fr/","https://xn--caf-dma.fr/","main_frame"],
+  ["URL that only has xn-- in its query string","https://shop.example/","https://shop.example/search?q=xn--test","xmlhttprequest"],
+  ["First-party image whose path contains xn--","https://shop.example/","https://shop.example/img/xn--logo.png","image"]
+ ]},
+ {"title":"Trackers and social","requests":[
+  ["Datadog RUM intake host","https://app.example/","https://browser-intake-datadoghq.com/api/v2/rum","xmlhttprequest"],
+  ["Datadog main domain","https://app.example/","https://www.datadoghq.com/x.js","script"],
+  ["Datadog RUM SDK CDN","https://app.example/","https://www.datadoghq-browser-agent.com/us1/v5/datadog-rum.js","script"],
+  ["Google Analytics","https://app.example/","https://www.google-analytics.com/analytics.js","script"],
+  ["x.com calling api.twitter.com","https://x.com/home","https://api.twitter.com/1.1/x.json","xmlhttprequest"],
+  ["x.com loading twimg asset","https://x.com/home","https://abs.twimg.com/responsive-web/x.js","script"],
+  ["Facebook pixel","https://app.example/","https://connect.facebook.net/en_US/fbevents.js","script"]
+ ]}
+]

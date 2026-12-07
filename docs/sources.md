@@ -1,0 +1,42 @@
+# Sources
+
+Everything in `docs/` cites one of the sources below. Read on 2026-12-07.
+
+## Primary: uBlock Origin itself
+
+| ID | What | Where | Version read |
+|---|---|---|---|
+| SRC | uBlock Origin source code | https://github.com/gorhill/uBlock | commit `97914bd8228b50095c90e3b244d76c8bf86f3278` (2026-12-06), `dist/version` 1.77.5.8 |
+| WIKI | Official uBlock Origin wiki | https://github.com/gorhill/uBlock/wiki | wiki commit `ddb461b39f3ee5eb31d6e502790fd9a5a35e9ee2` (2026-10-04) |
+| UASSETS | uBlock Origin's own filter lists | https://github.com/uBlockOrigin/uAssets | commit `dc4ed9357fc4eab32df038bc23a354a771f1c107` (2026-12-06) |
+| ENGINE | uBlock's filtering engine as an npm package, published by the uBlock author | https://www.npmjs.com/package/@gorhill/ubo-core | 0.1.30 |
+
+Permalink form for SRC: `https://github.com/gorhill/uBlock/blob/97914bd8228b50095c90e3b244d76c8bf86f3278/<path>`.
+
+## Third-party service documentation
+
+| ID | What | URL |
+|---|---|---|
+| CF-CSP | Cloudflare Turnstile, Content Security Policy | https://developers.cloudflare.com/turnstile/reference/content-security-policy/ |
+| CF-CLIENT | Cloudflare Turnstile, client-side rendering | https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/ |
+| RECAPTCHA | Google reCAPTCHA FAQ | https://developers.google.com/recaptcha/docs/faq |
+| HCAPTCHA | hCaptcha developer guide | https://docs.hcaptcha.com/ |
+| GSI | Google Identity Services setup (CSP section) | https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid |
+
+## Security and privacy guidance
+
+| ID | What | URL / version |
+|---|---|---|
+| ARKENFOX | Arkenfox wiki, 4.1 Extensions | https://github.com/arkenfox/user.js/wiki/4.1-Extensions (wiki commit `164f93110116be0e491021d6e7e3e09d047c13bd`, 2026-11-14) |
+| PG | Privacy Guides, Browser Extensions | https://www.privacyguides.org/en/browser-extensions/ |
+
+## The project this repo was forked from
+
+| ID | What | URL |
+|---|---|---|
+| UPSTREAM | celenity/ublock-origin-settings (Codeberg is its primary home) | https://codeberg.org/celenity/ublock-origin-settings (latest commit `cc16c2c`, 2025-10-09) |
+| PHOENIX | Phoenix content-blocking page (same author) | https://codeberg.org/celenity/Phoenix/wiki/features-content-blocking (last updated 2026-11-13) |
+
+## Not read yet
+
+Mozilla support and policy documentation, Fedora documentation, EFF, and ANSSI were planned in `05-threat-model.md` but have not been read. Nothing in this repo relies on them yet.

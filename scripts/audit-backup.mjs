@@ -1,0 +1,51 @@
+// Usage: node audit-backup.mjs <path-to-uBlock-backup.txt>
+// Loads the backup's "My filters", "My rules" and switches UNCHANGED into
+// uBlock Origin's own engine (npm @gorhill/ubo-core) and prints what happens
+// to a set of concrete requests. It decides nothing; it only observes.
+import { readFileSync } from 'node:fs';
+import { StaticNetFilteringEngine } from '@gorhill/ubo-core';
+import DynamicHostRuleFiltering from '@gorhill/ubo-core/js/dynamic-net-filtering.js';
+import DynamicSwitchRuleFiltering from '@gorhill/ubo-core/js/hnswitches.js';
+
+const backup = JSON.parse(readFileSync(process.argv[2], 'utf8'));
+const userFilters = Array.isArray(backup.userFilters) ? backup.userFilters.join('\n') : backup.userFilters;
+
+const snfe = await StaticNetFilteringEngine.create();
+await snfe.useLists([{ name: 'user-filters', raw: userFilters }]);
+const fw = new DynamicHostRuleFiltering();
+fw.fromString(backup.dynamicFilteringString);
+const sw = new DynamicSwitchRuleFiltering();
+sw.fromString(backup.hostnameSwitchesString);
+
+const DYN = ['-', 'block', 'allow', 'noop'];
+const STA = ['no match', 'BLOCK', 'allow (exception)'];
+const host = u => new URL(u).hostname;
+
+// Same order as uBlock's PageStore.filterRequest(): switches, then dynamic
+// rules, then static filters only if dynamic says nothing (0) or noop (3).
+function evaluate(pageURL, url, type) {
+  const src = host(pageURL), des = host(url);
+  if (type === 'font' && sw.evaluateZ('no-remote-fonts', src) !== false) {
+    return `BLOCKED by switch  [${sw.toLogData().raw}]`;
+  }
+  if (type === 'script' && sw.evaluateZ('no-scripting', src) !== false && false) { /* inline only */ }
+  const d = fw.evaluateCellZY(src, des, type);
+  const dyn = d === 0 ? 'dynamic: no rule' : `dynamic: ${DYN[d]} [${fw.toLogData().raw}]`;
+  if (d === 1) return `BLOCKED  (${dyn})`;
+  if (d === 2) return `ALLOWED  (${dyn})`;
+  const s = snfe.matchRequest({ originURL: pageURL, url, type });
+  const sta = `static: ${STA[s]}${s ? ' [' + snfe.toLogData().raw + ']' : ''}`;
+  return `${s === 1 ? 'BLOCKED' : 'ALLOWED'}  (${dyn}; ${sta})`;
+}
+
+const cases = JSON.parse(readFileSync(new URL('./audit-cases.json', import.meta.url), 'utf8'));
+for (const group of cases) {
+  console.log(`\n## ${group.title}`);
+  for (const [label, page, url, type] of group.requests) {
+    console.log(`- ${label}\n    ${type}  ${url}\n    on page ${page}\n    => ${evaluate(page, url, type)}`);
+  }
+}
+console.log('\n## Scripting switch (no-scripting) per site');
+for (const h of ['example.com', 'claude.ai', 'www.google.com', 'www.notion.so', 'www.youtube.com', 'github.com', 'www.netflix.com']) {
+  console.log(`- ${h}: JavaScript ${sw.evaluateZ('no-scripting', h) ? 'DISABLED' : 'enabled'}`);
+}

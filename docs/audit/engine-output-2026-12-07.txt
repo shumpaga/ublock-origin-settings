@@ -1,0 +1,227 @@
+
+## CAPTCHAs on an ordinary site
+- Turnstile loader script (URL from Cloudflare docs)
+    script  https://challenges.cloudflare.com/turnstile/v0/api.js
+    on page https://shop.example/
+    => BLOCKED  (dynamic: block [* * 3p-script block])
+- Turnstile widget frame
+    sub_frame  https://challenges.cloudflare.com/cdn-cgi/challenge-platform/h/g/turnstile/if/ov2/av0/rcv/x/0x4AAA/auto/fbE/normal/auto/
+    on page https://shop.example/
+    => BLOCKED  (dynamic: block [* * 3p-frame block])
+- reCAPTCHA loader script
+    script  https://www.google.com/recaptcha/api.js
+    on page https://shop.example/
+    => BLOCKED  (dynamic: block [* * 3p-script block])
+- reCAPTCHA frame
+    sub_frame  https://www.google.com/recaptcha/api2/anchor?k=x
+    on page https://shop.example/
+    => BLOCKED  (dynamic: block [* * 3p-frame block])
+- reCAPTCHA gstatic script
+    script  https://www.gstatic.com/recaptcha/releases/x/recaptcha__en.js
+    on page https://shop.example/
+    => ALLOWED  (dynamic: noop [* www.gstatic.com * noop]; static: allow (exception) [@@||www.gstatic.com/recaptcha/$script,3p])
+- reCAPTCHA via recaptcha.net (alternative host in Google FAQ)
+    script  https://www.recaptcha.net/recaptcha/api.js
+    on page https://shop.example/
+    => BLOCKED  (dynamic: block [* * 3p-script block])
+- hCaptcha loader script (URL from hCaptcha docs)
+    script  https://js.hcaptcha.com/1/api.js
+    on page https://shop.example/
+    => BLOCKED  (dynamic: block [* * 3p-script block])
+
+## Global noop destinations, seen from an arbitrary site
+- script from jsdelivr
+    script  https://cdn.jsdelivr.net/npm/anything@1/x.js
+    on page https://random.example/
+    => ALLOWED  (dynamic: noop [* jsdelivr.net * noop]; static: no match)
+- script from raw.githubusercontent.com
+    script  https://raw.githubusercontent.com/someone/repo/main/x.js
+    on page https://random.example/
+    => ALLOWED  (dynamic: noop [* githubusercontent.com * noop]; static: no match)
+- script from gitlab.com
+    script  https://gitlab.com/someone/repo/-/raw/main/x.js
+    on page https://random.example/
+    => ALLOWED  (dynamic: noop [* gitlab.com * noop]; static: no match)
+- frame from a github.io-style host NOT in the list
+    sub_frame  https://someone.github.io/x.html
+    on page https://random.example/
+    => BLOCKED  (dynamic: block [* * 3p-frame block])
+- script from an unlisted CDN (control)
+    script  https://cdn.other-cdn.example/x.js
+    on page https://random.example/
+    => BLOCKED  (dynamic: block [* * 3p-script block])
+- image from an unlisted host (control)
+    image  https://img.other.example/x.png
+    on page https://random.example/
+    => BLOCKED  (dynamic: block [* * 3p block])
+
+## Tabless requests (uBlock's own list downloads appear in this scope)
+- list download from a noop'ed host
+    xmlhttprequest  https://gitlab.com/hagezi/mirror/-/raw/main/dns-blocklists/adblock/dyndns.txt
+    on page https://behind-the-scene/
+    => ALLOWED  (dynamic: noop [* gitlab.com * noop]; static: no match)
+- list download from ublockorigin.github.io
+    xmlhttprequest  https://ublockorigin.github.io/uAssetsCDN/filters/filters.min.txt
+    on page https://behind-the-scene/
+    => ALLOWED  (dynamic: noop [* ublockorigin.github.io * noop]; static: no match)
+- list download from a host with NO noop (easylist.to)
+    xmlhttprequest  https://easylist.to/easylist/easylist.txt
+    on page https://behind-the-scene/
+    => BLOCKED  (dynamic: block [* * 3p block])
+- list download from filters.adtidy.org
+    xmlhttprequest  https://filters.adtidy.org/extension/ublock/filters/17.txt
+    on page https://behind-the-scene/
+    => ALLOWED  (dynamic: noop [* adtidy.org * noop]; static: no match)
+- list download from badblock.celenity.dev
+    xmlhttprequest  https://badblock.celenity.dev/abp/unsafe.txt
+    on page https://behind-the-scene/
+    => ALLOWED  (dynamic: noop [* celenity.dev * noop]; static: no match)
+- list download from big.oisd.nl
+    xmlhttprequest  https://big.oisd.nl/
+    on page https://behind-the-scene/
+    => ALLOWED  (dynamic: noop [* oisd.nl * noop]; static: no match)
+
+## Fonts
+- Google font on mail.google.com
+    font  https://fonts.gstatic.com/s/roboto/v1/x.woff2
+    on page https://mail.google.com/mail/
+    => BLOCKED by switch  [no-remote-fonts: google.com true]
+- claude.ai font via assets-proxy
+    font  https://assets-proxy.anthropic.com/claude-ai/v2/assets/x.woff2
+    on page https://claude.ai/new
+    => BLOCKED by switch  [no-remote-fonts: claude.ai true]
+- YouTube icon font path
+    image  https://fonts.gstatic.com/s/i/youtube_fill/x.svg
+    on page https://www.youtube.com/
+    => ALLOWED  (dynamic: noop [youtube.com gstatic.com * noop]; static: no match)
+
+## Notion
+- 3p script on notion.so
+    script  https://cdn.thirdparty.example/x.js
+    on page https://www.notion.so/
+    => BLOCKED  (dynamic: block [* * 3p-script block])
+- 3p frame on notion.so
+    sub_frame  https://embed.thirdparty.example/x
+    on page https://www.notion.so/
+    => BLOCKED  (dynamic: block [* * 3p-frame block])
+- 3p image on notion.so
+    image  https://img.thirdparty.example/x.png
+    on page https://www.notion.so/
+    => ALLOWED  (dynamic: noop [notion.so * 3p noop]; static: no match)
+- Google sign-in script on notion.so
+    script  https://accounts.google.com/gsi/client
+    on page https://www.notion.so/login
+    => BLOCKED  (dynamic: block [* * 3p-script block])
+
+## claude.ai
+- Google sign-in script
+    script  https://accounts.google.com/gsi/client
+    on page https://claude.ai/login
+    => BLOCKED  (dynamic: block [claude.ai * 3p-script block])
+- Google sign-in frame (gsi)
+    sub_frame  https://accounts.google.com/gsi/button?x=1
+    on page https://claude.ai/login
+    => BLOCKED  (dynamic: block [claude.ai * 3p-frame block])
+- s-cdn.anthropic.com/s.js
+    script  https://s-cdn.anthropic.com/s.js
+    on page https://claude.ai/new
+    => BLOCKED  (dynamic: block [claude.ai * 3p-script block])
+- assets-proxy image
+    image  https://assets-proxy.anthropic.com/x.png
+    on page https://claude.ai/new
+    => ALLOWED  (dynamic: noop [claude.ai assets-proxy.anthropic.com * noop]; static: no match)
+- anthropic API host
+    xmlhttprequest  https://api.anthropic.com/x
+    on page https://claude.ai/new
+    => BLOCKED  (dynamic: block [claude.ai * 3p block])
+
+## Netflix, YouTube, GitHub, Google
+- Netflix CDN script
+    script  https://assets.nflxext.com/x.js
+    on page https://www.netflix.com/browse
+    => ALLOWED  (dynamic: noop [www.netflix.com * 3p-script noop]; static: no match)
+- Netflix video
+    xmlhttprequest  https://ipv4-c001.1.nflxvideo.net/x
+    on page https://www.netflix.com/watch/1
+    => ALLOWED  (dynamic: noop [www.netflix.com * 3p noop]; static: no match)
+- YouTube video stream
+    xmlhttprequest  https://rr1---sn-x.googlevideo.com/videoplayback?x
+    on page https://www.youtube.com/watch?v=x
+    => ALLOWED  (dynamic: noop [youtube.com googlevideo.com * noop]; static: no match)
+- YouTube script from ytimg
+    script  https://i.ytimg.com/x.js
+    on page https://www.youtube.com/
+    => ALLOWED  (dynamic: noop [youtube.com ytimg.com * noop]; static: no match)
+- YouTube account frame
+    sub_frame  https://accounts.google.com/RotateCookiesPage
+    on page https://www.youtube.com/
+    => ALLOWED  (dynamic: noop [youtube.com google.com * noop]; static: allow (exception) [@@||accounts.google.com^$from=chromium.org|googleusercontent.com|gstatic.com|youtube.com])
+- GitHub asset script
+    script  https://github.githubassets.com/assets/x.js
+    on page https://github.com/
+    => ALLOWED  (dynamic: noop [github.com githubassets.com * noop]; static: no match)
+- GitHub avatar
+    image  https://avatars.githubusercontent.com/u/1
+    on page https://github.com/
+    => ALLOWED  (dynamic: noop [github.com githubusercontent.com * noop]; static: no match)
+- Google page script from www.gstatic.com
+    script  https://www.gstatic.com/og/x.js
+    on page https://www.google.com/search?q=x
+    => ALLOWED  (dynamic: noop [* www.gstatic.com * noop]; static: allow (exception) [@@||www.gstatic.com^$script,from=google.com])
+- Google inputtools
+    script  https://ssl.gstatic.com/inputtools/js/x.js
+    on page https://www.google.com/
+    => BLOCKED  (dynamic: noop [google.com ssl.gstatic.com * noop]; static: BLOCK [||ssl.gstatic.com/inputtools/])
+
+## IDN filter (xn--)
+- Open a legitimate accented domain
+    main_frame  https://xn--caf-dma.fr/
+    on page https://xn--caf-dma.fr/
+    => BLOCKED  (dynamic: no rule; static: BLOCK [xn--$document])
+- URL that only has xn-- in its query string
+    xmlhttprequest  https://shop.example/search?q=xn--test
+    on page https://shop.example/
+    => BLOCKED  (dynamic: no rule; static: BLOCK [xn--])
+- First-party image whose path contains xn--
+    image  https://shop.example/img/xn--logo.png
+    on page https://shop.example/
+    => BLOCKED  (dynamic: no rule; static: BLOCK [xn--])
+
+## Trackers and social
+- Datadog RUM intake host
+    xmlhttprequest  https://browser-intake-datadoghq.com/api/v2/rum
+    on page https://app.example/
+    => BLOCKED  (dynamic: block [* * 3p block])
+- Datadog main domain
+    script  https://www.datadoghq.com/x.js
+    on page https://app.example/
+    => BLOCKED  (dynamic: block [* * 3p-script block])
+- Datadog RUM SDK CDN
+    script  https://www.datadoghq-browser-agent.com/us1/v5/datadog-rum.js
+    on page https://app.example/
+    => BLOCKED  (dynamic: block [* * 3p-script block])
+- Google Analytics
+    script  https://www.google-analytics.com/analytics.js
+    on page https://app.example/
+    => BLOCKED  (dynamic: block [* * 3p-script block])
+- x.com calling api.twitter.com
+    xmlhttprequest  https://api.twitter.com/1.1/x.json
+    on page https://x.com/home
+    => BLOCKED  (dynamic: block [* * 3p block])
+- x.com loading twimg asset
+    script  https://abs.twimg.com/responsive-web/x.js
+    on page https://x.com/home
+    => BLOCKED  (dynamic: block [* * 3p-script block])
+- Facebook pixel
+    script  https://connect.facebook.net/en_US/fbevents.js
+    on page https://app.example/
+    => BLOCKED  (dynamic: block [* * 3p-script block])
+
+## Scripting switch (no-scripting) per site
+- example.com: JavaScript DISABLED
+- claude.ai: JavaScript enabled
+- www.google.com: JavaScript enabled
+- www.notion.so: JavaScript enabled
+- www.youtube.com: JavaScript enabled
+- github.com: JavaScript enabled
+- www.netflix.com: JavaScript DISABLED
