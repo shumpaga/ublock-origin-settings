@@ -1,0 +1,4 @@
+# Private switches and dynamic rules. Same format as config/my-rules.txt.
+# Example: turn JavaScript on for one site and let it load one third party.
+# no-scripting: intranet.example.com false
+# intranet.example.com cdn.example.net * noop

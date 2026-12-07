@@ -1,0 +1,2 @@
+# One name per line; scripts/check.mjs fails if one appears in a tracked file.
+# intranet.example.com

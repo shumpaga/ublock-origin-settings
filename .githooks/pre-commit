@@ -1,0 +1,4 @@
+#!/bin/sh
+# Refuses a commit that contains a private name from personal/.
+# Enable once per clone:  git config core.hooksPath .githooks
+exec node "$(git rev-parse --show-toplevel)/scripts/check.mjs" --guard

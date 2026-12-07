@@ -1,0 +1,92 @@
+# "My rules" pane: switches (name: host true|false) and dynamic rules
+# (source destination type action). Lines starting with # are comments for
+# this repo; scripts/build.mjs removes them. "Dn"/"Nn" = docs/decisions.md,
+# "R7" = docs/research/07-per-site-rules.md.
+
+# --- Global switches -------------------------------------------------------
+# JavaScript off, remote fonts off, CSP reports off, everywhere by default.
+no-scripting: * true
+no-remote-fonts: * true
+no-csp-reports: * true
+# uBlock's stock switch (D1).
+no-large-media: behind-the-scene false
+
+# --- Hard mode -------------------------------------------------------------
+# Every third-party request is blocked unless a rule below says otherwise.
+* * 3p block
+* * 3p-script block
+* * 3p-frame block
+
+# --- uBlock's stock rules for requests with no known tab (D1) --------------
+behind-the-scene * * noop
+behind-the-scene * image noop
+behind-the-scene * 3p noop
+behind-the-scene * inline-script noop
+behind-the-scene * 1p-script noop
+behind-the-scene * 3p-script noop
+behind-the-scene * 3p-frame noop
+
+# --- claude.ai (D4, R7 section 1) ------------------------------------------
+no-scripting: claude.ai false
+claude.ai assets-proxy.anthropic.com * noop
+# Embedded "Continue with Google" button.
+claude.ai accounts.google.com * noop
+claude.ai ssl.gstatic.com * noop
+
+# --- Notion (D4, R7 section 1) ---------------------------------------------
+no-scripting: notion.so false
+no-scripting: notion.com false
+# Third-party images, styles and XHR pass on to the filter lists;
+# third-party scripts and frames stay blocked by the hard-mode rules.
+notion.so * 3p noop
+notion.com * 3p noop
+notion.so accounts.google.com * noop
+notion.so ssl.gstatic.com * noop
+notion.com accounts.google.com * noop
+notion.com ssl.gstatic.com * noop
+
+# --- Netflix (D5, R7 section 2) --------------------------------------------
+no-scripting: www.netflix.com false
+www.netflix.com nflxext.com * noop
+www.netflix.com nflxvideo.net * noop
+www.netflix.com nflxso.net * noop
+www.netflix.com nflximg.net * noop
+www.netflix.com nflximg.com * noop
+
+# --- Google (N1, D3, R7 section 3) -----------------------------------------
+# JavaScript per hostname, never for all of google.com: sites.google.com,
+# script.google.com and the user-content hosts must stay off.
+no-scripting: www.google.com false
+no-scripting: accounts.google.com false
+no-scripting: myaccount.google.com false
+no-scripting: mail.google.com false
+no-scripting: drive.google.com false
+no-scripting: docs.google.com false
+no-scripting: calendar.google.com false
+no-scripting: meet.google.com false
+no-scripting: photos.google.com false
+no-scripting: contacts.google.com false
+no-scripting: maps.google.com false
+no-scripting: gds.google.com false
+no-scripting: consent.google.com false
+google.com gstatic.com * noop
+google.com googleusercontent.com * noop
+google.com googleapis.com * noop
+google.com ggpht.com * noop
+
+# --- YouTube (N1, R7 section 3) --------------------------------------------
+no-scripting: youtube.com false
+youtube.com ytimg.com * noop
+youtube.com googlevideo.com * noop
+youtube.com ggpht.com * noop
+youtube.com gstatic.com * noop
+youtube.com accounts.google.com * noop
+youtube.com www.google.com * noop
+
+# --- GitHub ----------------------------------------------------------------
+no-scripting: github.com false
+github.com githubassets.com * noop
+github.com githubusercontent.com * noop
+
+# --- JetBrains -------------------------------------------------------------
+no-scripting: jetbrains.com false

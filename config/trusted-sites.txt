@@ -1,0 +1,5 @@
+# Trusted sites: uBlock does no filtering at all on pages listed here.
+# Only uBlock's two stock entries for extension pages (D1). On Firefox,
+# moz-extension-scheme is what lets uBlock download its own lists unfiltered.
+chrome-extension-scheme
+moz-extension-scheme

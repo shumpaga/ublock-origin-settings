@@ -1,0 +1,61 @@
+# Enabled filter lists (D10; details in docs/research/03-filter-lists.md).
+# A bare word is a list built into uBlock (its internal name); a URL is an
+# imported list. Lines starting with # are comments.
+
+# My filters
+user-filters
+
+# uBlock's own lists
+ublock-filters
+ublock-badware
+ublock-privacy
+ublock-quick-fixes
+ublock-unbreak
+
+# Ads
+easylist
+adguard-mobile
+
+# Privacy
+easyprivacy
+adguard-spyware-url
+block-lan
+
+# Malware protection, security
+urlhaus-1
+
+# Multipurpose
+plowe-0
+dpollock-0
+
+# Cookie notices
+fanboy-cookiemonster
+
+# Social widgets
+fanboy-social
+
+# Annoyances
+easylist-chat
+easylist-newsletters
+easylist-notifications
+easylist-annoyances
+ublock-annoyances
+
+# Imported lists
+# Actually Legitimate URL Shortener Tool (removes tracking parameters)
+https://gitlab.com/DandelionSprout/adfilt/-/raw/master/LegitimateURLShortener.txt
+# BadBlock
+https://badblock.celenity.dev/abp/badblock.txt
+# Dandelion Sprout's Anti-Malware List
+https://gitlab.com/DandelionSprout/adfilt/-/raw/master/Dandelion%20Sprout's%20Anti-Malware%20List.txt
+# Click2Load (embedded players load on click)
+https://raw.githubusercontent.com/yokoffing/filterlists/main/click2load.txt
+# FMHY unsafe sites
+https://raw.githubusercontent.com/fmhy/FMHYFilterlist/main/filterlist-basic.txt
+# HaGeZi: Dynamic DNS, Ultimate mini, Most Abused TLDs, Threat Intelligence Feeds mini
+https://gitlab.com/hagezi/mirror/-/raw/main/dns-blocklists/adblock/dyndns.txt
+https://gitlab.com/hagezi/mirror/-/raw/main/dns-blocklists/adblock/ultimate.mini.txt
+https://gitlab.com/hagezi/mirror/-/raw/main/dns-blocklists/adblock/spam-tlds-ublock.txt
+https://gitlab.com/hagezi/mirror/-/raw/main/dns-blocklists/adblock/tif.mini.txt
+# oisd big
+https://big.oisd.nl

@@ -1,6 +1,6 @@
 # Decisions
 
-Status: every item is **OPEN** until the owner of this config chooses. Nothing in the config changes before a decision is recorded here.
+Status: **DECIDED** on 2026-12-07. The owner approved every verdict below as written. The configuration in `config/` implements them; `scripts/check.mjs` tests them. Section "What was built" at the end lists the points settled while building.
 
 Already decided (2026-12-07): Firefox desktop; hard mode; this public repo holds generic content only (private hostnames stay out).
 
@@ -8,11 +8,11 @@ Evidence links: "A §n" is [`audit/current-config-audit.md`](audit/current-confi
 
 ## How this file was reviewed (2026-12-07)
 
-The first recommendations were challenged in a red-team pass. For each item: a **strict position** (the strictest choice that still reduces a real risk), a **challenge** (factual errors, incoherence, strictness that protects nothing, breakage you could not diagnose), and a **verdict**. The verdict is a recommendation, not a decision. Two earlier recommendations turned out to be wrong and are marked.
+The first recommendations were challenged in a red-team pass. For each item: a **strict position** (the strictest choice that still reduces a real risk), a **challenge** (factual errors, incoherence, strictness that protects nothing, breakage you could not diagnose), and a **verdict**. The verdicts were recommendations until the owner approved them. Two earlier recommendations turned out to be wrong and are marked.
 
 ## Summary
 
-| # | Topic | Verdict (recommendation) | Needs an answer from you |
+| # | Topic | Verdict (approved) | Needs an answer from you |
 |---|---|---|---|
 | D1 | uBlock's own exemptions | Restore the stock exemptions, remove the 14 global `noop` lines | no |
 | D2 | `trustedListPrefixes` | Back to the default `ublock-` | no |
@@ -214,3 +214,27 @@ Outside uBlock, so outside this repo's config, listed in the README as pointers 
 **In-depth pass (R5 §9).** Confirmed in the 1.77.4 code: no supported policy key can set dynamic rules or switches; every policy key is re-applied at every start, so changes made in the UI are lost for each key the policy contains; an empty `toOverwrite.filters` erases "My filters"; a changed policy takes two starts to apply. A policy containing only `ExtensionSettings` (install uBlock, allow it in private windows) puts no uBlock key in managed storage and does not conflict with "Restore from file".
 
 **Verdict.** "Restore from file" with the backup this repo generates, optionally preceded by an install-only policy (`/etc/firefox/policies/policies.json`, read by Fedora's RPM Firefox). The generated backup must carry a `version` string, or the restore fails; restoring wipes cached lists, so all lists are downloaded again.
+
+---
+
+## What was built (2026-12-07)
+
+The two optional choices were left at the recommended default, as no other choice was made:
+
+- **D7:** `$third-party` is on the three Datadog domains.
+- **D10:** HaGeZi ULTIMATE stays in its mini version.
+
+Points settled by engine tests while building the config:
+
+| Item | Result |
+|---|---|
+| D4, Google sign-in | **New finding.** The BadBlock list contains `||accounts.google.com/gsi/`, which blocks the sign-in button's script, frame, XHR and stylesheet on every site, after the `noop` rules hand the request to the lists. "My filters" therefore has `@@||accounts.google.com/gsi/$domain=claude.ai|notion.so|notion.com|accounts.google.com`, and `||accounts.google.com/gsi/log$important` so that the logging endpoint EasyPrivacy blocks stays blocked there. [E+L] |
+| D8, Twitter/X | `||twitter.com^$important,third-party,domain=~x.com` and `||x.com^$important,third-party,domain=~twitter.com`: each blocks on other sites and does not apply between the two domains. [E] |
+| D10, font filters | The two Google Fonts lines carry `domain=~google.com|~youtube.com`, because `fonts.gstatic.com` also serves icon images on those sites. Icon images load on Gmail and YouTube; the Google Fonts stylesheet is blocked on Notion. [E] |
+| D7, Datadog's own site | Opens with "My filters" alone, but the BadBlock list's `||datadoghq.com^` blocks its requests anyway. Left as is; a per-site exception would be needed to use that site. [E+L] |
+| D3, site P's Turnstile | Loader, frame and XHR allowed by the one per-site rule, with no static exception. [E], private test cases |
+| D1, D5, D6, N1, N2 | As decided; expectations in `scripts/check-cases.json`. [E] |
+
+With the enabled lists loaded as well (local copies; AdGuard's two lists were not available), `scripts/check-with-lists.mjs` reports two differences from the expectations, both caused by BadBlock and both listed above: Datadog's own site, and the Google sign-in paths on sites without the exception.
+
+Not verifiable without a browser: which hosts the live sites request. See [`audit/post-restore-check.md`](audit/post-restore-check.md).
