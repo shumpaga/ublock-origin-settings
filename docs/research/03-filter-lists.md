@@ -61,7 +61,7 @@ All 12 URLs returned HTTP 200.
 - **BadBlock is the least recently updated.** "Unsafe" is dated 4 June 2026 and "BadBlock" 4 October 2026, while both declare `Expires: 1 hour`. The author's own Phoenix project (PHOENIX, updated 2026-11-13) now loads these lists from `gitlab.com/celenityy/BadBlock/-/raw/pages/abp/...`, not from `badblock.celenity.dev`. Whether the two locations serve the same file was not compared.
 - **The forked guide recommends two of these lists only conditionally.** README: "if you don't have a DNS content blocking solution in place ..., you could also use" HaGeZi Most Abused TLDs and OISD Big. Both are enabled here.
 - **Three large multi-purpose lists are stacked**: HaGeZi ULTIMATE mini (140830), HaGeZi TIF mini (134760), oisd big (214110), plus BadBlock (16473). Their overlap has not been measured.
-- **HaGeZi Most Abused TLDs blocks whole top-level domains.** HaGeZi DynDNS blocks dynamic-DNS providers. The current HaGeZi DynDNS and TIF files do not contain `mynetname` (grep), so the router's DDNS name is not blocked by them today.
+- **HaGeZi Most Abused TLDs blocks whole top-level domains.** HaGeZi DynDNS blocks dynamic-DNS providers. The domain of the router's dynamic-DNS provider was searched for in the HaGeZi DynDNS, TIF, ULTIMATE and Most Abused TLDs files and not found, so those four lists do not block the router today.
 - Phoenix's current default selection differs from this config in two visible ways: it enables **BadBlock+** rather than BadBlock, and it leaves **HaGeZi Most Abused TLDs** and the HaGeZi **TIF** lists unchecked by default.
 
 ## C. What an imported list is able to do
